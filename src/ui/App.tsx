@@ -528,11 +528,13 @@ export function App() {
           </button>
           <button
             type="button"
-            className="icon-btn"
+            className="icon-btn settings-btn"
             onClick={() => setSettingsOpen(true)}
             aria-label="Настройки"
+            title="Настройки"
           >
-            Настройки
+            <span className="settings-btn-label">Настройки</span>
+            <span className="settings-btn-icon" aria-hidden="true">⚙</span>
           </button>
         </div>
       </header>

@@ -106,27 +106,67 @@ a:focus-visible {
 
 .brand {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-width: 0;
+  flex-shrink: 0;
 }
 
 .brand-name {
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: 1.32rem;
   font-weight: 500;
   letter-spacing: -0.01em;
+  line-height: 1.1;
   margin: 0;
 }
 
 .brand-sub {
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
+  line-height: 1.15;
+  white-space: nowrap;
 }
 
 .icon-actions {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
+}
+
+.settings-btn-icon {
+  display: none;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+@media (max-width: 640px) {
+  .top-bar {
+    gap: 8px;
+  }
+  .brand-name {
+    font-size: 1.1rem;
+  }
+  .brand-sub {
+    font-size: 0.68rem;
+  }
+  .icon-actions {
+    gap: 5px;
+  }
+  .icon-btn {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0 8px;
+    font-size: 0.76rem;
+  }
+  .settings-btn-label {
+    display: none;
+  }
+  .settings-btn-icon {
+    display: inline;
+  }
 }
 
 .icon-btn {
