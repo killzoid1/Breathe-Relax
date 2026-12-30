@@ -38,17 +38,17 @@ calm, warm, grounding, unhurried, soft, steady, gentle, clear diction, consisten
 
 | Путь и имя файла | Текст (RU) | Условие | с |
 |---|---|---|---|
-| `voice/intro/intro__intro__welcome__v01.wav` | Добро пожаловать. Это время только для тебя. | `required` | 3.5 |
-| `voice/intro/intro__intro__welcome__v02.wav` | Привет, и добро пожаловать в практику дыхания. | `required` | 3.5 |
-| `voice/intro/intro__intro__welcome__v03.wav` | С возвращением к своему дыханию. | `required` | 2.6 |
-| `voice/intro/intro__intro__settle__v01.wav` | Найди удобное положение с опорой. | `random` | 3.0 |
-| `voice/intro/intro__intro__settle__v02.wav` | Устройся поудобнее и почувствуй опору под телом. | `random` | 4.0 |
+| `voice/intro/intro__intro__welcome__v01.wav` | Привет. Выдели эти несколько минут только для себя. | `required` | 3.5 |
+| `voice/intro/intro__intro__welcome__v02.wav` | Добро пожаловать в практику дыхания. | `required` | 3.5 |
+| `voice/intro/intro__intro__welcome__v03.wav` | Оставь все дела и заботы за пределами этого момента. | `required` | 2.6 |
+| `voice/intro/intro__intro__settle__v01.wav` | Прими удобное положение, чтобы тебя ничего не отвлекало. | `random` | 3.0 |
+| `voice/intro/intro__intro__settle__v02.wav` | Устройся поудобнее — поправь голову, спину, руки. | `random` | 4.0 |
 | `voice/intro/intro__intro__settle__v03.wav` | Закрой глаза, если так комфортнее. | `random` | 3.0 |
 | `voice/intro/intro__intro__arrive__v01.wav` | Сейчас никуда не нужно спешить. | `random` | 2.8 |
-| `voice/intro/intro__intro__arrive__v02.wav` | Побудь мгновение здесь и сейчас. | `random` | 2.6 |
-| `voice/intro/intro__intro__own_pace__v01.wav` | Следуй за голосом, но держи свой темп. | `random` | 3.4 |
-| `voice/intro/intro__intro__ready__v01.wav` | Готов? Начинаем. | `required` | 2.2 |
-| `voice/intro/intro__intro__ready__v02.wav` | Когда будешь готов, мы начнём. | `required` | 2.8 |
+| `voice/intro/intro__intro__arrive__v02.wav` | Сделай выдох и настройся на спокойную волну. | `random` | 2.6 |
+| `voice/intro/intro__intro__own_pace__v01.wav` | Слушай голос, но всегда ориентируйся на свои ощущения. | `random` | 3.4 |
+| `voice/intro/intro__intro__ready__v01.wav` | Готов? Тогда начинаем. | `required` | 2.2 |
+| `voice/intro/intro__intro__ready__v02.wav` | Как только устроишься удобно, мы начнём. | `required` | 2.8 |
 
 ### Безопасность (4)
 
@@ -70,46 +70,46 @@ calm, warm, grounding, unhurried, soft, steady, gentle, clear diction, consisten
 | `voice/anchors/breath__anchors__out__v01.wav` | Выдох. | `required` | 0.6 |
 | `voice/anchors/breath__anchors__out__v02.wav` | Выдыхай. | `required` | 0.8 |
 | `voice/anchors/breath__anchors__out__v03.wav` | Плавный выдох. | `required` | 1.0 |
-| `voice/anchors/breath__anchors__out__v04.wav` | Отпусти. | `required` | 0.8 |
+| `voice/anchors/breath__anchors__out__v04.wav` | Выдох. | `required` | 0.8 |
 
 ### Подсказки во время дыхания (34)
 
 | Путь и имя файла | Текст (RU) | Условие | с |
 |---|---|---|---|
-| `voice/cues/breath__cues__belly__v01.wav` | Вдыхай глубоко в живот. | `random` | 2.2 |
-| `voice/cues/breath__cues__belly__v02.wav` | Пусть сначала поднимется живот. | `random` | 2.5 |
-| `voice/cues/breath__cues__belly__v03.wav` | Мягкий живот, широкий вдох. | `random` | 2.5 |
-| `voice/cues/breath__cues__belly__v04.wav` | Наполняйся снизу вверх. | `random` | 2.2 |
-| `voice/cues/breath__cues__chest__v01.wav` | Теперь раскрой грудную клетку. | `random` | 2.6 |
-| `voice/cues/breath__cues__chest__v02.wav` | Живот, затем грудь, и отпусти. | `random` | 2.8 |
-| `voice/cues/breath__cues__chest__v03.wav` | Почувствуй, как расширяются рёбра. | `random` | 2.7 |
-| `voice/cues/breath__cues__chest__v04.wav` | Пусть грудь будет лёгкой. | `random` | 2.3 |
-| `voice/cues/breath__cues__circular__v01.wav` | Дыши непрерывно, по кругу. | `random` | 2.5 |
-| `voice/cues/breath__cues__circular__v02.wav` | Без пауз между вдохом и выдохом. | `random` | 2.9 |
-| `voice/cues/breath__cues__circular__v03.wav` | Один вдох перетекает в другой. | `random` | 2.7 |
-| `voice/cues/breath__cues__circular__v04.wav` | Плавно и без остановок. | `random` | 2.2 |
-| `voice/cues/breath__cues__wave__v01.wav` | Дыши как волна. | `random` | 1.9 |
-| `voice/cues/breath__cues__wave__v02.wav` | Вверх и вниз. | `random` | 1.8 |
-| `voice/cues/breath__cues__wave__v03.wav` | Пусть каждая волна проходит сквозь тебя. | `random` | 3.1 |
-| `voice/cues/breath__cues__wave__v04.wav` | Прилив приходит и уходит. | `random` | 2.5 |
-| `voice/cues/breath__cues__release__v01.wav` | Не нужно выталкивать воздух. | `random` | 2.6 |
-| `voice/cues/breath__cues__release__v02.wav` | Пусть выдох просто сам уходит. | `random` | 2.6 |
-| `voice/cues/breath__cues__release__v03.wav` | Вдох — спокойствие, выдох — напряжение. | `random` | 3.1 |
-| `voice/cues/breath__cues__fingers__v01.wav` | Расслабь пальцы. | `random` | 1.8 |
-| `voice/cues/breath__cues__fingers__v02.wav` | Пусть кисти лежат свободно и легко. | `random` | 3.0 |
-| `voice/cues/breath__cues__feet__v01.wav` | Расслабь пальцы ног. | `random` | 2.0 |
-| `voice/cues/breath__cues__feet__v02.wav` | Почувствуй приятную тяжесть в стопах. | `random` | 3.0 |
-| `voice/cues/breath__cues__face__v01.wav` | Разожми челюсть. | `random` | 1.8 |
-| `voice/cues/breath__cues__face__v02.wav` | Разгладь лоб. | `random` | 1.6 |
-| `voice/cues/breath__cues__shoulders__v01.wav` | Опусти плечи вниз. | `random` | 1.9 |
-| `voice/cues/breath__cues__shoulders__v02.wav` | Расслабь шею. | `random` | 1.7 |
-| `voice/cues/breath__cues__sensations__v01.wav` | Просто замечай ощущения, не оценивая их. | `random` | 3.4 |
-| `voice/cues/breath__cues__sensations__v02.wav` | Замечай тепло или покалывание. | `random` | 2.6 |
-| `voice/cues/breath__cues__sensations__v03.wav` | Наблюдай, как ощущения приходят и уходят. | `random` | 3.3 |
-| `voice/cues/breath__cues__focus__v01.wav` | Оставайся с дыханием. | `random` | 2.0 |
-| `voice/cues/breath__cues__focus__v02.wav` | Если мысли уходят, мягко возвращайся. | `random` | 3.2 |
-| `voice/cues/breath__cues__comfort__v01.wav` | Иди в комфортном для себя темпе. | `random` | 2.7 |
-| `voice/cues/breath__cues__comfort__v02.wav` | Если станет нехорошо, остановись и дыши обычно. | `random` | 3.6 |
+| `voice/cues/breath__cues__belly__v01.wav` | Дыши животом, свободно и широко. | `random` | 2.2 |
+| `voice/cues/breath__cues__belly__v02.wav` | Сначала наполняй воздухом живот. | `random` | 2.5 |
+| `voice/cues/breath__cues__belly__v03.wav` | Не втягивай живот — дай ему расслабиться. | `random` | 2.5 |
+| `voice/cues/breath__cues__belly__v04.wav` | Вдох идёт волной от живота к груди. | `random` | 2.2 |
+| `voice/cues/breath__cues__chest__v01.wav` | Поднимай воздух выше, в грудную клетку. | `random` | 2.6 |
+| `voice/cues/breath__cues__chest__v02.wav` | Живот, грудь — и плавный выдох. | `random` | 2.8 |
+| `voice/cues/breath__cues__chest__v03.wav` | Почувствуй, как расходятся рёбра на вдохе. | `random` | 2.7 |
+| `voice/cues/breath__cues__chest__v04.wav` | Не напрягай грудную клетку. | `random` | 2.3 |
+| `voice/cues/breath__cues__circular__v01.wav` | Дыши непрерывно, без пауз. | `random` | 2.5 |
+| `voice/cues/breath__cues__circular__v02.wav` | Вдох сразу переходит в выдох. | `random` | 2.9 |
+| `voice/cues/breath__cues__circular__v03.wav` | Без резких остановок, как единый поток. | `random` | 2.7 |
+| `voice/cues/breath__cues__circular__v04.wav` | Ровно, плавно, в одном ритме. | `random` | 2.2 |
+| `voice/cues/breath__cues__wave__v01.wav` | Дыши как спокойная морская волна. | `random` | 1.9 |
+| `voice/cues/breath__cues__wave__v02.wav` | Полный вдох, мягкий сброс. | `random` | 1.8 |
+| `voice/cues/breath__cues__wave__v03.wav` | Пусть воздух легко входит и так же легко выходит. | `random` | 3.1 |
+| `voice/cues/breath__cues__wave__v04.wav` | Как прилив: набрал воздух и спокойно выдохнул. | `random` | 2.5 |
+| `voice/cues/breath__cues__release__v01.wav` | Не нужно выталкивать воздух с усилием. | `random` | 2.6 |
+| `voice/cues/breath__cues__release__v02.wav` | Выдыхай легко, будто сбрасываешь груз. | `random` | 2.6 |
+| `voice/cues/breath__cues__release__v03.wav` | Быстрый вдох — и плавный, расслабленный выдох. | `random` | 3.1 |
+| `voice/cues/breath__cues__fingers__v01.wav` | Расслабь пальцы рук. | `random` | 1.8 |
+| `voice/cues/breath__cues__fingers__v02.wav` | Не сжимай ладони, пусть кисти отдыхают. | `random` | 3.0 |
+| `voice/cues/breath__cues__feet__v01.wav` | Расслабь стопы и пальцы ног. | `random` | 2.0 |
+| `voice/cues/breath__cues__feet__v02.wav` | Почувствуй приятную тяжесть в ногах. | `random` | 3.0 |
+| `voice/cues/breath__cues__face__v01.wav` | Разожми зубы, расслабь челюсть. | `random` | 1.8 |
+| `voice/cues/breath__cues__face__v02.wav` | Отпусти язык от нёба, пусть лежит свободно. | `random` | 1.6 |
+| `voice/cues/breath__cues__shoulders__v01.wav` | Разгладь точку между бровями. | `random` | 1.9 |
+| `voice/cues/breath__cues__shoulders__v02.wav` | Опусти плечи подальше от ушей. | `random` | 1.7 |
+| `voice/cues/breath__cues__sensations__v01.wav` | Вытяни и расслабь шею. | `random` | 3.4 |
+| `voice/cues/breath__cues__sensations__v02.wav` | Прислушайся к телу, не торопись ничего оценивать. | `random` | 2.6 |
+| `voice/cues/breath__cues__sensations__v03.wav` | Можешь почувствовать лёгкое тепло или покалывание. | `random` | 3.3 |
+| `voice/cues/breath__cues__focus__v01.wav` | Это нормальные ощущения — просто наблюдай за ними. | `random` | 2.0 |
+| `voice/cues/breath__cues__focus__v02.wav` | Держи внимание на дыхании. | `random` | 3.2 |
+| `voice/cues/breath__cues__comfort__v01.wav` | Если отвлечёшься, спокойно вернись к ритму. | `random` | 2.7 |
+| `voice/cues/breath__cues__comfort__v02.wav` | Если станет некомфортно, остановись и дыши обычно. | `random` | 3.6 |
 
 ### Счётчики (73)
 
@@ -194,15 +194,15 @@ calm, warm, grounding, unhurried, soft, steady, gentle, clear diction, consisten
 | Путь и имя файла | Текст (RU) | Условие | с |
 |---|---|---|---|
 | `voice/transitions/intro__transitions__start_breathing__v01.wav` | Начинаем дышать. | `required` | 1.8 |
-| `voice/transitions/breath__transitions__to_hold__v01.wav` | Выдохни, отпусти воздух и задержи дыхание. | `required` | 3.6 |
-| `voice/transitions/breath__transitions__to_hold__v02.wav` | Плавно выдохни и остановись. | `required` | 2.8 |
-| `voice/transitions/breath__transitions__to_hold__v03.wav` | Последний вдох. Полностью внутрь, и очень плавный выдох с задержкой дыхания. | `required` | 5.6 |
+| `voice/transitions/breath__transitions__to_hold__v01.wav` | Сделай выдох и задержи дыхание. | `required` | 3.6 |
+| `voice/transitions/breath__transitions__to_hold__v02.wav` | Плавно выдохни и задержи дыхание. | `required` | 2.8 |
+| `voice/transitions/breath__transitions__to_hold__v03.wav` | Последний глубокий вдох — и плавный выдох с задержкой дыхания. | `required` | 5.6 |
 | `voice/transitions/retention__transitions__to_recovery__v01.wav` | Готовься к глубокому вдоху. | `required` | 2.2 |
 | `voice/transitions/retention__transitions__to_recovery__v02.wav` | Приготовься к вдоху. | `required` | 1.9 |
 | `voice/transitions/retention__transitions__to_recovery__v03.wav` | Восстановительный вдох. | `required` | 1.8 |
-| `voice/transitions/recovery__transitions__to_next__v01.wav` | Возвращаемся к ритму дыхания. | `if:round!=last` | 2.4 |
-| `voice/transitions/recovery__transitions__to_next__v02.wav` | Начинаем снова. | `if:round!=last` | 1.7 |
-| `voice/transitions/recovery__transitions__to_next__v03.wav` | Готовы к новому раунду. | `if:round!=last` | 2.1 |
+| `voice/transitions/recovery__transitions__to_next__v01.wav` | Возвращаемся к дыханию. | `if:round!=last` | 2.4 |
+| `voice/transitions/recovery__transitions__to_next__v02.wav` | Начинаем заново. | `if:round!=last` | 1.7 |
+| `voice/transitions/recovery__transitions__to_next__v03.wav` | Переходим к следующему раунду. | `if:round!=last` | 2.1 |
 | `voice/transitions/recovery__transitions__to_outro__v01.wav` | Это был финальный раунд. | `if:round=last` | 2.1 |
 | `voice/transitions/recovery__transitions__to_outro__v02.wav` | Активная часть завершена. | `if:round=last` | 2.2 |
 | `voice/transitions/recovery__transitions__to_outro__v03.wav` | Теперь можно просто отдохнуть. | `if:round=last` | 2.5 |
@@ -211,36 +211,36 @@ calm, warm, grounding, unhurried, soft, steady, gentle, clear diction, consisten
 
 | Путь и имя файла | Текст (RU) | Условие | с |
 |---|---|---|---|
-| `voice/retention/retention__retention__start__v01.wav` | Отдохни здесь, с пустыми лёгкими. | `required` | 2.8 |
-| `voice/retention/retention__retention__start__v02.wav` | Оставайся спокойным, просто пауза. | `required` | 2.7 |
+| `voice/retention/retention__retention__start__v01.wav` | Просто расслабься на задержке дыхания. | `required` | 2.8 |
+| `voice/retention/retention__retention__start__v02.wav` | Сохраняй спокойствие, ты в безопасности. | `required` | 2.7 |
 | `voice/retention/retention__retention__encourage__v01.wav` | Отлично получается. | `random` | 1.8 |
-| `voice/retention/retention__retention__manual__v01.wav` | Вдохни, когда будешь готов. | `if:retention_mode=manual` | 2.3 |
-| `voice/retention/retention__retention__manual__v02.wav` | Сделай следующий вдох, когда захочешь. | `if:retention_mode=manual` | 2.8 |
-| `voice/retention/retention__retention__permission__v01.wav` | Вдыхай, как только почувствуешь нужду. | `random` | 2.9 |
-| `voice/retention/retention__retention__permission__v02.wav` | Твой комфорт важнее всего. | `random` | 2.2 |
-| `voice/retention/retention__retention__relax__v01.wav` | Пусть всё тело станет неподвижным. | `random` | 2.7 |
-| `voice/retention/retention__retention__relax__v02.wav` | Сейчас не нужно ничего делать. | `random` | 2.5 |
-| `voice/retention/retention__retention__relax__v03.wav` | Пусть усилие просто уйдёт. | `random` | 2.3 |
-| `voice/retention/retention__retention__relax__v04.wav` | Погрузись чуть глубже в покой. | `random` | 2.6 |
-| `voice/retention/retention__retention__relax__v05.wav` | Пусть мышцы смягчатся. | `random` | 2.1 |
-| `voice/retention/retention__retention__warmth__v01.wav` | Заметь тепло в ладонях. | `random` | 2.2 |
-| `voice/retention/retention__retention__warmth__v02.wav` | Может быть, стопам стало тепло. | `random` | 2.5 |
-| `voice/retention/retention__retention__warmth__v03.wav` | Почувствуй температуру кожи. | `random` | 2.4 |
-| `voice/retention/retention__retention__pulse__v01.wav` | Почувствуй биение сердца. | `random` | 2.2 |
-| `voice/retention/retention__retention__pulse__v02.wav` | Слышишь свой пульс? | `random` | 1.9 |
-| `voice/retention/retention__retention__pulse__v03.wav` | Тихо прислушайся к телу. | `random` | 2.3 |
-| `voice/retention/retention__retention__scan__v01.wav` | Направь внимание к макушке. | `random` | 2.4 |
-| `voice/retention/retention__retention__scan__v02.wav` | Расслабь мышцы вокруг глаз. | `random` | 2.4 |
-| `voice/retention/retention__retention__scan__v03.wav` | Пусть плечи мягко опустятся. | `random` | 2.4 |
-| `voice/retention/retention__retention__scan__v04.wav` | Почувствуй руки до самых кончиков пальцев. | `random` | 3.3 |
-| `voice/retention/retention__retention__scan__v05.wav` | Почувствуй спину, она надёжно опирается. | `random` | 3.1 |
-| `voice/retention/retention__retention__scan__v06.wav` | Пусть живот будет полностью мягким. | `random` | 2.6 |
-| `voice/retention/retention__retention__scan__v07.wav` | Пусть эта лёгкость спустится до самых стоп. | `random` | 3.3 |
-| `voice/retention/retention__retention__presence__v01.wav` | Просто побудь здесь, в тишине. | `random` | 2.6 |
-| `voice/retention/retention__retention__presence__v02.wav` | Мысли могут приходить. Отпускай их. | `random` | 2.9 |
-| `voice/retention/retention__retention__presence__v03.wav` | Заметь эту тишину. | `random` | 1.9 |
-| `voice/retention/retention__retention__presence__v04.wav` | Наблюдай, ничего не меняя. | `random` | 2.3 |
-| `voice/retention/retention__retention__presence__v05.wav` | Этого момента достаточно. | `random` | 2.1 |
+| `voice/retention/retention__retention__manual__v01.wav` | Вдохни, как только будешь готов. | `if:retention_mode=manual` | 2.3 |
+| `voice/retention/retention__retention__manual__v02.wav` | Делай следующий вдох, когда захочется. | `if:retention_mode=manual` | 2.8 |
+| `voice/retention/retention__retention__permission__v01.wav` | Не терпи через силу — прислушивайся к себе. | `random` | 2.9 |
+| `voice/retention/retention__retention__permission__v02.wav` | Твой комфорт сейчас важнее всего. | `random` | 2.2 |
+| `voice/retention/retention__retention__relax__v01.wav` | Не двигайся, дай телу полностью отдохнуть. | `random` | 2.7 |
+| `voice/retention/retention__retention__relax__v02.wav` | Сейчас от тебя ничего не требуется. | `random` | 2.5 |
+| `voice/retention/retention__retention__relax__v03.wav` | Сбрось остатки напряжения. | `random` | 2.3 |
+| `voice/retention/retention__retention__relax__v04.wav` | Почувствуй, как тело становится тяжелее и теплее. | `random` | 2.6 |
+| `voice/retention/retention__retention__relax__v05.wav` | Расслабь все мышцы разом. | `random` | 2.1 |
+| `voice/retention/retention__retention__warmth__v01.wav` | Обрати внимание на тепло в ладонях. | `random` | 2.2 |
+| `voice/retention/retention__retention__warmth__v02.wav` | Почувствуй тепло в стопах. | `random` | 2.5 |
+| `voice/retention/retention__retention__warmth__v03.wav` | Ощути, как расслабляется кожа на лице. | `random` | 2.4 |
+| `voice/retention/retention__retention__pulse__v01.wav` | Почувствуй спокойное биение сердца. | `random` | 2.2 |
+| `voice/retention/retention__retention__pulse__v02.wav` | Прислушайся к своему пульсу. | `random` | 1.9 |
+| `voice/retention/retention__retention__pulse__v03.wav` | Тихо прислушайся к себе. | `random` | 2.3 |
+| `voice/retention/retention__retention__scan__v01.wav` | Расслабь кожу головы и виски. | `random` | 2.4 |
+| `voice/retention/retention__retention__scan__v02.wav` | Сними напряжение с век и области вокруг глаз. | `random` | 2.4 |
+| `voice/retention/retention__retention__scan__v03.wav` | Опусти плечи ещё ниже, пусть полностью отдохнут. | `random` | 2.4 |
+| `voice/retention/retention__retention__scan__v04.wav` | Почувствуй, как расслаблены руки до кончиков пальцев. | `random` | 3.3 |
+| `voice/retention/retention__retention__scan__v05.wav` | Поясница и спина мягко растекаются по опоре. | `random` | 3.1 |
+| `voice/retention/retention__retention__scan__v06.wav` | Полностью расслабь живот. | `random` | 2.6 |
+| `voice/retention/retention__retention__scan__v07.wav` | Пусть волна спокойствия пройдёт до самых стоп. | `random` | 3.3 |
+| `voice/retention/retention__retention__presence__v01.wav` | Наслаждайся этой тишиной. | `random` | 2.6 |
+| `voice/retention/retention__retention__presence__v02.wav` | Мысли могут приходить — просто не задерживайся на них. | `random` | 2.9 |
+| `voice/retention/retention__retention__presence__v03.wav` | Побудь в этом спокойном состоянии. | `random` | 1.9 |
+| `voice/retention/retention__retention__presence__v04.wav` | Ничего не контролируй, просто наблюдай. | `random` | 2.3 |
+| `voice/retention/retention__retention__presence__v05.wav` | Всё хорошо, просто отдыхай. | `random` | 2.1 |
 
 ### Восстановительный вдох (15)
 
@@ -248,35 +248,35 @@ calm, warm, grounding, unhurried, soft, steady, gentle, clear diction, consisten
 |---|---|---|---|
 | `voice/recovery/recovery__recovery__inhale__v01.wav` | Глубокий вдох. | `required` | 1.6 |
 | `voice/recovery/recovery__recovery__inhale__v02.wav` | Вдохни полной грудью. | `required` | 2.0 |
-| `voice/recovery/recovery__recovery__hold__v01.wav` | Мягко держи. | `required` | 1.4 |
-| `voice/recovery/recovery__recovery__hold__v02.wav` | Удержи воздух спокойно. | `required` | 2.1 |
-| `voice/recovery/recovery__recovery__exhale__v01.wav` | И отпусти. | `required` | 1.5 |
-| `voice/recovery/recovery__recovery__exhale__v02.wav` | Теперь выдохни и расслабься. | `required` | 2.4 |
-| `voice/recovery/recovery__recovery__hold_10s__v01.wav` | Мягко держим десять секунд. | `if:recovery=10` | 2.3 |
-| `voice/recovery/recovery__recovery__hold_length__v01.wav` | Мягко держим пятнадцать секунд. | `if:recovery=15` | 2.5 |
-| `voice/recovery/recovery__recovery__hold_20s__v01.wav` | Мягко держим двадцать секунд. | `if:recovery=20` | 2.4 |
-| `voice/recovery/recovery__recovery__hold_30s__v01.wav` | Мягко держим тридцать секунд. | `if:recovery=30` | 2.4 |
-| `voice/recovery/recovery__recovery__soften__v01.wav` | Расслабь лицо и плечи. | `random` | 2.2 |
-| `voice/recovery/recovery__recovery__soften__v02.wav` | Без напряжения, только лёгкость. | `random` | 2.5 |
-| `voice/recovery/recovery__recovery__feel__v01.wav` | Почувствуй, как грудь полна и раскрыта. | `random` | 2.9 |
-| `voice/recovery/recovery__recovery__feel__v02.wav` | Заметь, как сейчас ощущается тело. | `random` | 2.7 |
+| `voice/recovery/recovery__recovery__hold__v01.wav` | Держим дыхание. | `required` | 1.4 |
+| `voice/recovery/recovery__recovery__hold__v02.wav` | Спокойно удерживай воздух. | `required` | 2.1 |
+| `voice/recovery/recovery__recovery__exhale__v01.wav` | И выдох. | `required` | 1.5 |
+| `voice/recovery/recovery__recovery__exhale__v02.wav` | Теперь выдохни и полностью расслабься. | `required` | 2.4 |
+| `voice/recovery/recovery__recovery__hold_10s__v01.wav` | Держим десять секунд. | `if:recovery=10` | 2.3 |
+| `voice/recovery/recovery__recovery__hold_length__v01.wav` | Держим пятнадцать секунд. | `if:recovery=15` | 2.5 |
+| `voice/recovery/recovery__recovery__hold_20s__v01.wav` | Держим двадцать секунд. | `if:recovery=20` | 2.4 |
+| `voice/recovery/recovery__recovery__hold_30s__v01.wav` | Держим тридцать секунд. | `if:recovery=30` | 2.4 |
+| `voice/recovery/recovery__recovery__soften__v01.wav` | Расслабь лицо, челюсть и плечи. | `random` | 2.2 |
+| `voice/recovery/recovery__recovery__soften__v02.wav` | Без лишнего напряжения. | `random` | 2.5 |
+| `voice/recovery/recovery__recovery__feel__v01.wav` | Почувствуй наполненность в грудной клетке. | `random` | 2.9 |
+| `voice/recovery/recovery__recovery__feel__v02.wav` | Отметь, как изменилось состояние тела. | `random` | 2.7 |
 | `voice/recovery/recovery__recovery__permission__v01.wav` | Выдыхай раньше, если захочется. | `random` | 2.6 |
 
 ### Завершение (11)
 
 | Путь и имя файла | Текст (RU) | Условие | с |
 |---|---|---|---|
-| `voice/outro/outro__outro__natural__v01.wav` | Пусть дыхание вернётся в естественный ритм. | `required` | 3.2 |
-| `voice/outro/outro__outro__natural__v02.wav` | Теперь дыши свободно, как хочется. | `required` | 2.8 |
-| `voice/outro/outro__outro__rest__v01.wav` | Отдохни немного и заметь своё состояние. | `random` | 3.3 |
-| `voice/outro/outro__outro__rest__v02.wav` | Побудь в этой тишине ещё чуть-чуть. | `random` | 2.8 |
-| `voice/outro/outro__outro__thanks__v01.wav` | Поблагодари себя за это время. | `random` | 2.5 |
+| `voice/outro/outro__outro__natural__v01.wav` | Возвращайся к обычному дыханию. | `required` | 3.2 |
+| `voice/outro/outro__outro__natural__v02.wav` | Теперь дыши свободно и легко. | `required` | 2.8 |
+| `voice/outro/outro__outro__rest__v01.wav` | Полежи немного и прислушайся к ощущениям. | `random` | 3.3 |
+| `voice/outro/outro__outro__rest__v02.wav` | Можешь ещё чуть-чуть побыть в этом спокойствии. | `random` | 2.8 |
+| `voice/outro/outro__outro__thanks__v01.wav` | Молодец, что нашёл время для себя. | `random` | 2.5 |
 | `voice/outro/outro__outro__move__v01.wav` | Мягко пошевели пальцами рук и ног. | `required` | 2.9 |
-| `voice/outro/outro__outro__move__v02.wav` | Начни понемногу двигать кистями и стопами. | `required` | 3.2 |
-| `voice/outro/outro__outro__eyes__v01.wav` | Когда будешь готов, открой глаза. | `random` | 2.6 |
-| `voice/outro/outro__outro__slowly__v01.wav` | Не торопись вставать. | `random` | 2.1 |
-| `voice/outro/outro__outro__goodbye__v01.wav` | Практика завершена. Береги себя. | `required` | 2.8 |
-| `voice/outro/outro__outro__goodbye__v02.wav` | Спасибо, что дышал со мной. До встречи. | `required` | 3.1 |
+| `voice/outro/outro__outro__move__v02.wav` | Потянись или слегка подвигай кистями и стопами. | `required` | 3.2 |
+| `voice/outro/outro__outro__eyes__v01.wav` | Когда будешь готов, спокойно открой глаза. | `random` | 2.6 |
+| `voice/outro/outro__outro__slowly__v01.wav` | Не вставай резко, дай себе минуту. | `random` | 2.1 |
+| `voice/outro/outro__outro__goodbye__v01.wav` | Практика завершена. Хорошего самочувствия. | `required` | 2.8 |
+| `voice/outro/outro__outro__goodbye__v02.wav` | Спасибо за практику. До встречи. | `required` | 3.1 |
 
 ## 4. Как удобнее записать / сгенерить (батчи)
 
