@@ -7,7 +7,7 @@ import {
 
 const KEYS = {
   settings: 'breathforge.settings.v1',
-  mixer: 'breathforge.mixer.v1',
+  mixer: 'breathforge.mixer.v2',
   disclaimerVersion: 'breathforge.disclaimer.version',
   auditBad: 'breathforge.audit.bad.v1',
 };
