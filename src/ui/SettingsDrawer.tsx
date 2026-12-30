@@ -8,6 +8,7 @@ import {
   type RetentionMode,
   type SessionSettings,
   type Tempo,
+  type VoiceLang,
 } from '../core/types';
 
 interface SettingsDrawerProps {
@@ -244,6 +245,19 @@ export function SettingsDrawer({
           <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0 }}>
             При первом запуске показывается экран безопасности. Вступление можно пропустить ниже или кнопкой во время сессии.
           </p>
+
+          <label className="field-row" style={{ cursor: 'pointer' }}>
+            <span>Язык озвучки</span>
+            <select
+              className="field-control"
+              value={settings.voiceLang ?? 'en'}
+              onChange={(e) => update('voiceLang', e.target.value as VoiceLang)}
+              aria-label="Язык озвучки"
+            >
+              <option value="en">English (EN)</option>
+              <option value="ru">Русский (RU)</option>
+            </select>
+          </label>
 
           <label className="field-row" style={{ cursor: 'pointer' }}>
             <span>Пропускать вступление (сразу раунд 1)</span>

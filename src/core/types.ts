@@ -1,4 +1,5 @@
 export type Tempo = 'fast' | 'medium' | 'slow';
+export type VoiceLang = 'en' | 'ru';
 export type RetentionMode = 'timer' | 'ladder' | 'manual';
 export type AnchorFrequency = 'every' | 'every5' | 'off';
 export type CueFrequency = 'off' | 'rare' | 'medium' | 'frequent';
@@ -131,6 +132,7 @@ export interface SessionSettings {
   subtitlesEnabled: boolean;
   musicEnabled: boolean;
   skipIntro?: boolean;
+  voiceLang?: VoiceLang;
   selectedPadKey: string; // 'auto' or e.g. 'dmin'
   seed: string;
 }
@@ -161,6 +163,7 @@ export const DEFAULT_SETTINGS: SessionSettings = {
   subtitlesEnabled: true,
   musicEnabled: true,
   skipIntro: false,
+  voiceLang: 'en',
   selectedPadKey: 'auto',
   seed: '',
 };

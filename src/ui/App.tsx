@@ -183,10 +183,12 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  // Load manifest.json
+  // Load manifest.json (or manifest_ru.json when voiceLang === 'ru')
+  const voiceLang = settings.voiceLang ?? 'en';
   useEffect(() => {
     let cancelled = false;
-    fetch(resolveManifestUrl())
+    setLoadError(null);
+    fetch(resolveManifestUrl(voiceLang))
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json() as Promise<Manifest>;
@@ -195,12 +197,16 @@ export function App() {
         if (!cancelled) setManifest(data);
       })
       .catch((err) => {
-        if (!cancelled) setLoadError(`Не удалось загрузить manifest.json: ${String(err)}`);
+        if (!cancelled) {
+          setLoadError(
+            `Не удалось загрузить ${voiceLang === 'ru' ? 'manifest_ru.json' : 'manifest.json'}: ${String(err)}`,
+          );
+        }
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [voiceLang]);
 
   useEffect(() => {
     return () => {
@@ -478,6 +484,21 @@ export function App() {
         </div>
 
         <div className="icon-actions">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() =>
+              setSettings((prev) => ({
+                ...prev,
+                voiceLang: (prev.voiceLang ?? 'en') === 'ru' ? 'en' : 'ru',
+              }))
+            }
+            aria-label="Переключить язык озвучки"
+            title="Язык озвучки (EN / RU)"
+            style={{ width: 'auto', padding: '0 10px', fontSize: '0.78rem', fontWeight: 600 }}
+          >
+            {(settings.voiceLang ?? 'en').toUpperCase()}
+          </button>
           <button
             type="button"
             className={`icon-btn ${debugMode ? 'debug-active' : ''}`}

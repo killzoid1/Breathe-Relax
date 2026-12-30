@@ -7,9 +7,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 const PHRASE_LIST_PATH = path.join(ROOT, 'breathforge_phrase_list.md');
+const PHRASE_LIST_RU_PATH = path.join(ROOT, 'breathforge_phrase_list_ru.md');
 const ASSETS_DIR = path.join(ROOT, 'public', 'assets');
 const OVERRIDES_PATH = path.join(ROOT, 'audio-overrides.json');
 const OUTPUT_PATH = path.join(ROOT, 'public', 'manifest.json');
+const OUTPUT_RU_PATH = path.join(ROOT, 'public', 'manifest_ru.json');
 
 const IGNORED_FILES = new Set(['.DS_Store', 'Thumbs.db', 'desktop.ini']);
 
@@ -83,7 +85,7 @@ function validateCondition(cond, lineNo) {
   }
 }
 
-function parsePhraseList(markdown) {
+function parsePhraseList(markdown, voiceDir = 'voice') {
   const lines = markdown.split(/\r?\n/);
   const entries = [];
   const mvpVoice = new Set();
@@ -139,8 +141,12 @@ function parsePhraseList(markdown) {
       throw new Error(`Voice path violates contract at line ${lineNo}: "${rawPath}"`);
     }
 
+    const mappedPath =
+      voiceDir === 'voice' ? rawPath : rawPath.replace(/^voice\//, `${voiceDir}/`);
+
     entries.push({
       ...parsed,
+      path: mappedPath,
       text,
       condition,
       expectedSec: Number.isFinite(expectedSec) ? expectedSec : 0,
@@ -380,13 +386,23 @@ function loadOverrides() {
   }
 }
 
-function buildManifest() {
-  if (!fs.existsSync(PHRASE_LIST_PATH)) {
-    throw new Error(`Missing phrase list: ${PHRASE_LIST_PATH}`);
+function buildManifest({
+  phraseListPath = PHRASE_LIST_PATH,
+  outputPath = OUTPUT_PATH,
+  voiceDir = 'voice',
+  fallbackDisclaimer = null,
+} = {}) {
+  if (!fs.existsSync(phraseListPath)) {
+    throw new Error(`Missing phrase list: ${phraseListPath}`);
   }
 
-  const md = fs.readFileSync(PHRASE_LIST_PATH, 'utf8');
-  const { entries, mvpVoice, disclaimer } = parsePhraseList(md);
+  const md = fs.readFileSync(phraseListPath, 'utf8');
+  const parsed = parsePhraseList(md, voiceDir);
+  const { entries, mvpVoice } = parsed;
+  const disclaimer =
+    parsed.disclaimer.ru && parsed.disclaimer.en
+      ? parsed.disclaimer
+      : fallbackDisclaimer || parsed.disclaimer;
   const overrides = loadOverrides();
   const disabledSet = new Set(overrides.disabled);
   const files = walkFiles(ASSETS_DIR, ASSETS_DIR);
@@ -497,8 +513,8 @@ function buildManifest() {
   const invalidFiles = [];
 
   for (const f of files) {
-    if (f.rel.startsWith('voice/')) {
-      if (!knownVoicePaths.has(f.rel)) {
+    if (f.rel.startsWith('voice/') || f.rel.startsWith('voice_ru/')) {
+      if (f.rel.startsWith(`${voiceDir}/`) && !knownVoicePaths.has(f.rel)) {
         extraFiles.push(f.rel);
       }
       continue;
@@ -621,13 +637,22 @@ function buildManifest() {
     },
   };
 
-  fs.mkdirSync(path.dirname(OUTPUT_PATH), { recursive: true });
-  fs.writeFileSync(OUTPUT_PATH, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+  fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+  fs.writeFileSync(outputPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 
   const voiceOk = voice.filter((v) => v.available && v.readable).length;
   console.log(
-    `[manifest] Generated public/manifest.json (hash=${contentHash}): voice ${voiceOk}/${voice.length}, pads ${pads.length}, instruments ${instruments.length}, extra ${extraFiles.length}, invalid ${invalidFiles.length}`,
+    `[manifest] Generated ${path.relative(ROOT, outputPath)} (hash=${contentHash}): voice ${voiceOk}/${voice.length}, pads ${pads.length}, instruments ${instruments.length}, extra ${extraFiles.length}, invalid ${invalidFiles.length}`,
   );
+  return manifest;
 }
 
-buildManifest();
+const enManifest = buildManifest();
+if (fs.existsSync(PHRASE_LIST_RU_PATH) && fs.existsSync(path.join(ASSETS_DIR, 'voice_ru'))) {
+  buildManifest({
+    phraseListPath: PHRASE_LIST_RU_PATH,
+    outputPath: OUTPUT_RU_PATH,
+    voiceDir: 'voice_ru',
+    fallbackDisclaimer: enManifest.disclaimer,
+  });
+}

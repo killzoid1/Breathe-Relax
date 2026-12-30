@@ -10,10 +10,12 @@ export function resolveAssetUrl(assetRelativePath: string): string {
   return `${normBase}assets/${cleanRel}`;
 }
 
-export function resolveManifestUrl(): string {
+import type { VoiceLang } from '../core/types';
+
+export function resolveManifestUrl(lang: VoiceLang = 'en'): string {
   const base = import.meta.env.BASE_URL || './';
   const normBase = base.endsWith('/') ? base : `${base}/`;
-  return `${normBase}manifest.json`;
+  return `${normBase}${lang === 'ru' ? 'manifest_ru.json' : 'manifest.json'}`;
 }
 
 export class AudioLoader {
