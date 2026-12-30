@@ -202,6 +202,15 @@ a:focus-visible {
   gap: 16px;
 }
 
+.session-center-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  max-width: 100%;
+}
+
 .ember-wrap {
   position: relative;
   width: min(76vw, 340px);
@@ -209,6 +218,33 @@ a:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .session-center-row {
+    width: 100%;
+    gap: 10px;
+    padding: 0 4px;
+  }
+  .session-center-row .ember-wrap {
+    width: min(44vw, 175px);
+    height: min(44vw, 175px);
+  }
+  .session-center-row .ember-center-overlay {
+    flex: 1;
+    min-width: 0;
+  }
+  .session-center-row .phase-label {
+    font-size: clamp(1.15rem, 5.2vw, 1.5rem);
+    line-height: 1.15;
+  }
+  .session-center-row .big-metric {
+    font-size: clamp(2.4rem, 11vw, 3.6rem);
+  }
+  .hotkey-hint {
+    display: none;
+  }
 }
 
 .ember-canvas {

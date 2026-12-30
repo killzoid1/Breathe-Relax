@@ -649,7 +649,7 @@ export function App() {
       {!loadError && view === 'main' && (isSessionActive || state.phase === 'paused') && (
         <>
           <main className="stage">
-            <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div className="session-center-row">
               <EmberCanvas getSnapshot={getSnapshot} isActive />
               <div className="ember-center-overlay">
                 <p className="phase-label" aria-live="polite">
