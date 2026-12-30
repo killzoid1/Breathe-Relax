@@ -446,10 +446,10 @@ export function buildSessionTimeline(
           }
         }
 
-        // Only speak countdown warnings in the SECOND half of retention (at >= targetSec / 2)
-        // with natural spacing (at least 10s between warnings) so it stays calm and unhurried.
+        // Only speak major milestone warnings in the SECOND half of retention (at >= targetSec / 2)
+        // with generous spacing so retention stays calm and unhurried.
         const halfMark = targetSec / 2;
-        const warningMarks = [30, 60, 45, 20, 50, 40, 35, 25, 15] as const;
+        const warningMarks = [60, 30] as const;
         const scheduledWarningAts: number[] = [];
 
         // Always include left_10s when targetSec >= 20
@@ -467,9 +467,9 @@ export function buildSessionTimeline(
 
         for (const secLeft of warningMarks) {
           const at = targetSec - secLeft;
-          // Only after halfway point and with comfortable spacing from already placed warnings
+          // Only after halfway point and with generous spacing from already placed warnings
           if (at < halfMark || at < cursor) continue;
-          if (scheduledWarningAts.some((prevAt) => Math.abs(prevAt - at) < 9.5)) continue;
+          if (scheduledWarningAts.some((prevAt) => Math.abs(prevAt - at) < 18)) continue;
           const entry = selector.pickMeaning('retention', 'counts', `left_${secLeft}s`, ctx, false);
           if (!entry) continue;
           const ev = makeVoiceEvent(nextId(`r${round}_ret_left${secLeft}`), at, entry, secLeft === 30, {
@@ -478,24 +478,6 @@ export function buildSessionTimeline(
           if (canPlaceVoice(events, ev.atSec, ev.durationSec, MIN_VOICE_GAP)) {
             events.push(ev);
             scheduledWarningAts.push(at);
-          }
-        }
-
-        // "You are almost there." gently placed only if no left_15s warning is already there
-        if (targetSec >= 30 && !scheduledWarningAts.some((prevAt) => Math.abs(prevAt - (targetSec - 15)) < 4)) {
-          const almost = selector.pickMeaning('retention', 'counts', 'almost', ctx, false);
-          if (almost) {
-            const dur = getEffectiveDuration(almost);
-            for (const at of [targetSec - 15, targetSec - 16, targetSec - 14]) {
-              if (at >= halfMark && at >= cursor && canPlaceVoice(events, at, dur, MIN_VOICE_GAP)) {
-                events.push(
-                  makeVoiceEvent(nextId(`r${round}_ret_almost`), at, almost, false, {
-                    priority: 2,
-                  }),
-                );
-                break;
-              }
-            }
           }
         }
 
@@ -534,11 +516,11 @@ export function buildSessionTimeline(
         }
       }
 
-      // Free/manual mode: gentle, non-annoying periodic reminders every 35–45s
+      // Free/manual mode: gentle, non-annoying periodic reminders every 42–55s
       // alternating manual ("breathe in whenever you are ready") and permission ("your comfort comes first")
       if (isManual && settings.cueFrequency !== 'off') {
         const horizon = 360;
-        let nextReminderAt = Math.max(35, cursor + 20);
+        let nextReminderAt = Math.max(42, cursor + 28);
         let reminderIndex = 0;
         while (nextReminderAt < horizon) {
           const entry =
@@ -556,38 +538,37 @@ export function buildSessionTimeline(
               reminderIndex++;
             }
           }
-          nextReminderAt += voicePrng.range(35, 45);
+          nextReminderAt += voicePrng.range(42, 55);
         }
       }
 
-      // Rare meditative cues during retention (first >= 8s, every 12-20s)
-      if (settings.cueFrequency !== 'off') {
-        const horizon = isManual ? 300 : targetSec - 9;
-        let t = Math.max(8, cursor + 1.5);
+      // Very sparse meditative cues during timer retention (manual mode already has gentle reminders)
+      if (!isManual && settings.cueFrequency !== 'off') {
+        const horizon = targetSec - 14;
+        let t = Math.max(20, cursor + 14);
         let permissionPlaced = false;
 
         while (t < horizon) {
-          const usePermission = !isManual && !permissionPlaced && targetSec >= 30 && t >= 12;
+          const usePermission = !permissionPlaced && targetSec >= 45 && t >= 20;
           const entry = usePermission
             ? selector.pickRandomFromCategory('retention', 'retention', ctx, ['permission'])
-            : selector.pickRandomFromCategory(
-                'retention',
-                'retention',
-                ctx,
-                isManual
-                  ? ['relax', 'warmth', 'pulse', 'scan', 'presence', 'encourage']
-                  : ['relax', 'warmth', 'pulse', 'scan', 'presence', 'permission', 'encourage'],
-              );
+            : selector.pickRandomFromCategory('retention', 'retention', ctx, [
+                'relax',
+                'warmth',
+                'pulse',
+                'scan',
+                'presence',
+                'permission',
+                'encourage',
+              ]);
 
           if (entry) {
             const dur = getEffectiveDuration(entry);
-            // Never start within 3s of left_60s / left_30s / left_20s / left_10s
+            // Never start within 5s of left_60s / left_30s / left_10s
             const nearLeftWarning =
-              !isManual &&
-              ((targetSec >= 90 && t + dur > targetSec - 63 && t < targetSec - 58) ||
-                (targetSec >= 60 && t + dur > targetSec - 33 && t < targetSec - 28) ||
-                (targetSec >= 40 && t + dur > targetSec - 23 && t < targetSec - 18) ||
-                (targetSec >= 30 && t + dur > targetSec - 13 && t < targetSec - 8));
+              (targetSec >= 120 && t + dur > targetSec - 65 && t < targetSec - 56) ||
+              (targetSec >= 60 && t + dur > targetSec - 35 && t < targetSec - 26) ||
+              (targetSec >= 20 && t + dur > targetSec - 15 && t < targetSec - 6);
 
             if (!nearLeftWarning && t + dur < horizon && canPlaceVoice(events, t, dur, MIN_VOICE_GAP)) {
               events.push(
@@ -598,7 +579,7 @@ export function buildSessionTimeline(
               if (entry.meaning === 'permission') permissionPlaced = true;
             }
           }
-          t += voicePrng.range(12, 20);
+          t += voicePrng.range(35, 50);
         }
       }
 

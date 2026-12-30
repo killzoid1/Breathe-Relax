@@ -101,8 +101,8 @@ export function createBusGraph(context: AudioContext, initial: BusMixerState): B
 
   const triggerDuck = (startTime: number, durationSec: number) => {
     const attack = 0.18;
-    const release = 0.85;
-    const musicDuckLevel = dbToLinear(-7); // ~0.447
+    const release = 0.7;
+    const musicDuckLevel = dbToLinear(-3.5); // ~0.668 — keep music warm and audible under voice
     const breathDuckLevel = dbToLinear(-3); // ~0.708
     const t0 = Math.max(context.currentTime, startTime);
     const tEnd = t0 + Math.max(0.2, durationSec);

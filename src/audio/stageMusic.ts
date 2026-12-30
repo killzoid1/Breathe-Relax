@@ -283,7 +283,7 @@ export function playVelvetStrings(
   lp.frequency.linearRampToValueAtTime(520, start + durationSec * 0.45);
   lp.frequency.linearRampToValueAtTime(240, start + durationSec);
 
-  const attack = Math.min(2.8, durationSec * 0.36);
+  const attack = Math.min(1.1, durationSec * 0.18);
   envGain.gain.setValueAtTime(0.0001, start);
   envGain.gain.linearRampToValueAtTime(velocity * 0.14, start + attack);
   envGain.gain.exponentialRampToValueAtTime(0.0001, start + durationSec + 1.0);
@@ -669,38 +669,38 @@ export class StageMusicDirector {
     }
 
     if (phase === 'retention') {
-      // Deep stillness — bowed velvet strings + rare shimmering celesta
+      // Deep stillness — bowed velvet strings + gentle shimmering celesta
       const stringNotes = [chord.tones[0], chord.tones[2], chord.tones[4]];
       stringNotes.forEach((m, i) => {
         handles.push(
           playVelvetStrings(
             ctx,
             ambientDest,
-            startTime + i * 0.4,
+            startTime + i * 0.25,
             m,
-            10.5,
-            0.48,
+            11.5,
+            0.56,
             d,
             (i - 1) * 0.32,
           ),
         );
       });
-      if (this.prng.chance(0.8)) {
+      if (this.prng.chance(0.85)) {
         const hi = this.prng.pick(chord.tones.slice(3)) + 12;
         handles.push(
           playCelestaNote(
             ctx,
             melodyDest,
-            startTime + this.prng.range(2.2, 4.5),
+            startTime + this.prng.range(0.8, 1.6),
             hi,
-            4.5,
-            0.45,
+            4.8,
+            0.48,
             d,
             this.prng.range(-0.45, 0.45),
           ),
         );
       }
-      return { handles, nextWaitSec: this.prng.range(10.5, 14.5) };
+      return { handles, nextWaitSec: this.prng.range(8.5, 11.0) };
     }
 
     if (phase === 'recoveryInhale' || phase === 'recoveryHold') {

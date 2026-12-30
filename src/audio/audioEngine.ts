@@ -356,7 +356,7 @@ export class BreathAudioEngine {
     }
 
     if (preserveVoice) {
-      this.stopNonVoiceHandles(0.18);
+      this.stopNonVoiceHandles(2.0);
     } else {
       this.stopActiveOneShots(0.06);
       this.busGraph?.clearDuck();
@@ -367,7 +367,7 @@ export class BreathAudioEngine {
     const plan = this.timeline.phases[index];
     this.status = plan.phase;
     this.phaseStartCtxTime = this.context.currentTime - startElapsedSec;
-    this.nextMelodyAt = this.context.currentTime + 2.5;
+    this.nextMelodyAt = this.context.currentTime + (preserveVoice ? 0.1 : 0.4);
 
     // Preload current + next two phases lazily
     this.preloadPhase(index);
