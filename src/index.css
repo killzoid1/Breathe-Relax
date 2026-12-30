@@ -1241,7 +1241,7 @@ a:focus-visible {
 }
 
 .pc-num-input {
-  width: 46px;
+  width: 60px;
   padding: 2px 4px;
   border: 1px solid rgba(238, 240, 246, 0.16);
   border-radius: 6px;
@@ -1249,6 +1249,31 @@ a:focus-visible {
   color: var(--text);
   font-size: 0.82rem;
   text-align: center;
+}
+
+.pc-auto-step-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.pc-auto-step-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.pc-auto-step-btn.active {
+  border-color: color-mix(in srgb, var(--phase-accent) 70%, transparent);
+  background: color-mix(in srgb, var(--phase-accent) 16%, transparent);
+  color: var(--text);
 }
 
 .pc-inline-control {

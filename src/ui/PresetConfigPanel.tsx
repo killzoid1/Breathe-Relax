@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { RetentionMode, SessionSettings, Tempo } from '../core/types';
 
 interface PresetConfigPanelProps {
@@ -20,6 +21,10 @@ const RETENTION_MODES: Array<{ value: RetentionMode; label: string }> = [
 ];
 
 const RECOVERY_OPTIONS = [10, 15, 20, 30];
+const AUTO_STEP_OPTIONS = [15, 30, 0] as const;
+type AutoStep = (typeof AUTO_STEP_OPTIONS)[number];
+
+const clampSec = (val: number) => Math.max(10, Math.min(180, val));
 
 export function PresetConfigPanel({
   presetName,
@@ -27,19 +32,39 @@ export function PresetConfigPanel({
   onChange,
   onClose,
 }: PresetConfigPanelProps) {
+  const [autoStep, setAutoStep] = useState<AutoStep>(15);
+
   const update = <K extends keyof SessionSettings>(key: K, value: SessionSettings[K]) => {
     onChange({ ...settings, [key]: value });
   };
 
+  const applyLadderFrom = (source: number[], fromIdx: number, step: AutoStep, totalRounds: number) => {
+    const ladder = [...source];
+    while (ladder.length < totalRounds) {
+      const prev = ladder[ladder.length - 1] ?? 45;
+      ladder.push(step > 0 ? clampSec(prev + step) : prev);
+    }
+    if (step > 0) {
+      const base = ladder[fromIdx] ?? 30;
+      for (let i = fromIdx + 1; i < totalRounds; i++) {
+        ladder[i] = clampSec(base + (i - fromIdx) * step);
+      }
+    }
+    return ladder.slice(0, totalRounds);
+  };
+
   const updateRounds = (rounds: number) => {
     const clamped = Math.max(1, Math.min(15, rounds));
-    const ladder = [...settings.retentionLadderSec];
-    const last = ladder[ladder.length - 1] ?? 45;
-    while (ladder.length < clamped) ladder.push(last);
+    const ladder = applyLadderFrom(
+      settings.retentionLadderSec,
+      Math.max(0, settings.retentionLadderSec.length - 1),
+      autoStep,
+      clamped,
+    );
     onChange({
       ...settings,
       rounds: clamped,
-      retentionLadderSec: ladder.slice(0, clamped),
+      retentionLadderSec: ladder,
     });
   };
 
@@ -48,17 +73,29 @@ export function PresetConfigPanel({
   };
 
   const updateSharedRetention = (sec: number) => {
-    update('retentionSharedSec', Math.max(10, Math.min(180, sec)));
+    update('retentionSharedSec', clampSec(sec));
   };
 
   const updateLadderItem = (idx: number, val: number) => {
-    const clamped = Math.max(10, Math.min(180, val));
+    const clamped = clampSec(val);
     const ladder = [...settings.retentionLadderSec];
     while (ladder.length < settings.rounds) {
       ladder.push(ladder[ladder.length - 1] ?? 45);
     }
     ladder[idx] = clamped;
-    update('retentionLadderSec', ladder.slice(0, settings.rounds));
+    update('retentionLadderSec', applyLadderFrom(ladder, idx, autoStep, settings.rounds));
+  };
+
+  const cycleAutoStep = () => {
+    const nextIdx = (AUTO_STEP_OPTIONS.indexOf(autoStep) + 1) % AUTO_STEP_OPTIONS.length;
+    const nextStep = AUTO_STEP_OPTIONS[nextIdx];
+    setAutoStep(nextStep);
+    if (nextStep > 0) {
+      update(
+        'retentionLadderSec',
+        applyLadderFrom(settings.retentionLadderSec, 0, nextStep, settings.rounds),
+      );
+    }
   };
 
   return (
@@ -182,6 +219,14 @@ export function PresetConfigPanel({
                 </label>
               );
             })}
+            <button
+              type="button"
+              className={`pc-auto-step-btn ${autoStep > 0 ? 'active' : ''}`}
+              onClick={cycleAutoStep}
+              title="Автодобавление к следующим раундам (нажмите, чтобы переключить: +15 с → +30 с → выкл)"
+            >
+              {autoStep > 0 ? `Авто: +${autoStep} с` : 'Авто: выкл'}
+            </button>
           </div>
         )}
 
