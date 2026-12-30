@@ -20,6 +20,7 @@ import { CompletedView } from './CompletedView';
 import { DebugOverlay } from './DebugOverlay';
 import { DisclaimerModal } from './DisclaimerModal';
 import { EmberCanvas } from './EmberCanvas';
+import { PresetConfigPanel } from './PresetConfigPanel';
 import { SafetyModal } from './SafetyModal';
 import { SettingsDrawer } from './SettingsDrawer';
 import {
@@ -103,6 +104,8 @@ export function App() {
   const [safetyModalOpen, setSafetyModalOpen] = useState(false);
   const [disclaimerGateOpen, setDisclaimerGateOpen] = useState(false);
   const [stopConfirmOpen, setStopConfirmOpen] = useState(false);
+  const [presetPanelOpen, setPresetPanelOpen] = useState(false);
+  const [selectedPresetLabel, setSelectedPresetLabel] = useState<string>('');
   const [debugMode, setDebugMode] = useState<boolean>(() => {
     try {
       return localStorage.getItem('bf_debug') === '1';
@@ -540,13 +543,34 @@ export function App() {
                 key={p.id}
                 type="button"
                 className={`preset-chip ${activePresetId === p.id ? 'active' : ''}`}
-                onClick={() => setSettings((prev) => ({ ...prev, ...p.settings }))}
+                onClick={() => {
+                  if (activePresetId === p.id && presetPanelOpen) {
+                    setPresetPanelOpen(false);
+                  } else {
+                    setSettings((prev) => ({ ...prev, ...p.settings }));
+                    setSelectedPresetLabel(p.name);
+                    setPresetPanelOpen(true);
+                  }
+                }}
                 title={p.description}
+                aria-expanded={presetPanelOpen && (activePresetId === p.id || selectedPresetLabel === p.name)}
               >
                 {p.name}
               </button>
             ))}
           </div>
+
+          {presetPanelOpen && (
+            <PresetConfigPanel
+              presetName={
+                PRESETS.find((p) => p.id === activePresetId)?.name ??
+                (selectedPresetLabel ? `${selectedPresetLabel} · изменён` : 'Свой режим')
+              }
+              settings={settings}
+              onChange={setSettings}
+              onClose={() => setPresetPanelOpen(false)}
+            />
+          )}
 
           <p className="duration-hint">
             {settings.rounds} раунд(а) · {settings.cycles} циклов · примерно{' '}
