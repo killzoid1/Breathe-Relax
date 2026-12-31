@@ -13,15 +13,15 @@ https://killzoid1.github.io/Breathe-Relax/
 - **Безопасность прежде всего:** экранный дисклеймер перед первым запуском (RU/EN), неотключаемые фразы `safety` в начале каждой сессии, мгновенные кнопки «Вдохнуть» и «Выдохнуть», спокойная надпись «Дышите свободно» на паузе и остановке.
 - **Аудиодвижок Web Audio API:** 6 шин (`breathBus`, `voiceBus`, `ambientBus`, `melodyBus`, `sfxBus`, `masterBus` с лимитером), ducking под голос, lookahead-планировщик в Web Worker, нормализация громкости и неразрушающая обрезка тишины.
 - **Запасной синтез:** если `breath/`, `ambient/` или `sfx/` ещё не заполнены, приложение мягко синтезирует дыхание, пэд, гонг и мелодии.
-- **Страница проверки нарезки (`#audit`):** прослушивание всех 199 фраз, фильтры по категории и флагам, отметка негодных файлов и экспорт `audio-overrides.json`.
+- **Страница проверки нарезки (`#audit`):** прослушивание всех 199 фраз (EN/RU), фильтры по категории и флагам, отметка негодных файлов и экспорт `audio-overrides.json`.
 
 ## Команды
 
 ```bash
 npm install          # установка зависимостей
-npm run manifest     # генерация public/manifest.json из breathforge_phrase_list.md и public/assets/
+npm run manifest     # генерация public/manifest.json и manifest_ru.json из списков фраз и public/assets/
 npm run audio:report # сводка качества аудиофайлов и лимитов длительности
-npm run dev          # запуск локально (перед стартом обновит manifest.json)
+npm run dev          # запуск локально (перед стартом обновит манифесты)
 npm test             # unit-тесты (Vitest)
 npm run typecheck    # проверка TypeScript
 npm run build        # production-сборка в dist/
@@ -29,9 +29,10 @@ npm run build        # production-сборка в dist/
 
 ## Добавление и замена звуков
 
-Кладите файлы в `public/assets/` согласно контракту:
+Кладите файлы в `public/assets/` согласно контракту (для озвучки **`.mp3` имеет приоритет**, `.wav` используется как запасной вариант):
 
-- `voice/<category>/<phase>__<category>__<meaning>__v<NN>.wav`
+- `voice/<category>/<phase>__<category>__<meaning>__v<NN>.mp3` (или `.wav`) — EN-озвучка
+- `voice_ru/<category>/<phase>__<category>__<meaning>__v<NN>.mp3` (или `.wav`) — RU-озвучка
 - `breath/<fast|medium|slow|recovery>/breath__<tempo>__<in|out>__v<NN>.wav`
 - `ambient/pads/pad__<key>__v<NN>.wav` (например, `pad__dmin__v01.wav`)
 - `ambient/instruments/inst__<instrument>__<note>__v<NN>.wav` (диез = `s`, например `cs4`)

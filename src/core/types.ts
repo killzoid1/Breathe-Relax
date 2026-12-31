@@ -163,7 +163,7 @@ export const DEFAULT_SETTINGS: SessionSettings = {
   subtitlesEnabled: true,
   musicEnabled: true,
   skipIntro: false,
-  voiceLang: 'en',
+  voiceLang: 'ru',
   selectedPadKey: 'auto',
   seed: '',
 };
