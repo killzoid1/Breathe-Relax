@@ -28,7 +28,7 @@ export class AudioLoader {
   private activeCount = 0;
   private readonly queue: Array<() => void> = [];
 
-  constructor(context: AudioContext, maxCacheEntries = 180, maxConcurrency = 5) {
+  constructor(context: AudioContext, maxCacheEntries = 260, maxConcurrency = 5) {
     this.context = context;
     this.maxCacheEntries = maxCacheEntries;
     this.maxConcurrency = maxConcurrency;
@@ -74,7 +74,7 @@ export class AudioLoader {
         } catch (err) {
           if (attempt === 1) {
             console.warn(`[AudioLoader] Failed to load "${relPath}":`, err);
-            this.failed.add(relPath);
+            // Do not permanently blacklist transient/background network errors (e.g. screen off)
             return null;
           }
         }

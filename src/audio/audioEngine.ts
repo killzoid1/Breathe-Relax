@@ -218,9 +218,10 @@ export class BreathAudioEngine {
     this.melodyGen = new MelodyGenerator(melodyPrng, manifest.instruments, this.padKey);
     this.stageMusic = new StageMusicDirector(rootPrng.fork('stageMusic'), 36);
 
-    // Preload critical starting phases (intro/roundAnnounce + first breathing phase) before starting
+    // Preload ALL voice files across the entire session upfront (now ~1 MB in MP3),
+    // so locking the phone screen immediately after pressing Start never drops voice audio.
     const criticalPaths: string[] = [];
-    for (const p of timeline.phases.slice(0, 2)) {
+    for (const p of timeline.phases) {
       for (const ev of p.events) {
         if (ev.type === 'voice' && ev.entry.available && ev.entry.readable) {
           criticalPaths.push(ev.entry.path);
@@ -235,12 +236,13 @@ export class BreathAudioEngine {
       criticalPaths.push(matched.path);
     }
 
-    if (this.loader && criticalPaths.length > 0) {
+    const uniqueCritical = [...new Set(criticalPaths)];
+    if (this.loader && uniqueCritical.length > 0) {
       let done = 0;
-      const total = criticalPaths.length;
+      const total = uniqueCritical.length;
       this.callbacks.onLoadProgress?.(0, total);
       await Promise.all(
-        [...new Set(criticalPaths)].map(async (p) => {
+        uniqueCritical.map(async (p) => {
           await this.loader!.load(p);
           done++;
           this.callbacks.onLoadProgress?.(done, total);
@@ -319,6 +321,21 @@ export class BreathAudioEngine {
     if (this.activePad) {
       this.activePad.stop(fadeSec);
       this.activePad = null;
+    }
+  }
+
+  private preloadAllSessionVoices() {
+    if (!this.timeline || !this.loader) return;
+    const paths: string[] = [];
+    for (const plan of this.timeline.phases) {
+      for (const ev of plan.events) {
+        if (ev.type === 'voice' && ev.entry.available && ev.entry.readable) {
+          paths.push(ev.entry.path);
+        }
+      }
+    }
+    if (paths.length > 0) {
+      void this.loader.preload(paths);
     }
   }
 
@@ -682,13 +699,8 @@ export class BreathAudioEngine {
 
     const buf = this.loader?.getCached(ev.entry.path);
     if (!buf) {
-      // Fallback: if safety/required file missing, subtitle stays visible
-      this.busGraph.triggerDuck(when, ev.durationSec);
-      this.activeVoice = {
-        priority: ev.priority,
-        endTime: when + ev.durationSec,
-        stop: () => {},
-      };
+      // File not cached (e.g. missing or background fetch stalled) — keep subtitle visible
+      // without poisoning activeVoice with a silent blocking handle.
       return;
     }
 
@@ -843,6 +855,7 @@ export class BreathAudioEngine {
     this.accumulatedSessionSec = acc;
 
     this.enterPhase(clampedIdx, safeOffset, false);
+    this.preloadAllSessionVoices();
 
     // Mark events that already passed before safeOffset as scheduled so only upcoming events play
     for (const ev of plan.events) {

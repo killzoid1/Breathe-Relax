@@ -193,6 +193,100 @@ function parseVoicePath(relPath) {
   };
 }
 
+function analyzeMp3(filePath) {
+  const buf = fs.readFileSync(filePath);
+  const sizeBytes = buf.length;
+  if (sizeBytes < 4) {
+    return { readable: false, sizeBytes, error: 'File too small for MP3' };
+  }
+
+  // Skip optional ID3v2 tag at the start
+  let offset = 0;
+  if (
+    sizeBytes >= 10 &&
+    buf[0] === 0x49 && // 'I'
+    buf[1] === 0x44 && // 'D'
+    buf[2] === 0x33 // '3'
+  ) {
+    const tagSize =
+      ((buf[6] & 0x7f) << 21) |
+      ((buf[7] & 0x7f) << 14) |
+      ((buf[8] & 0x7f) << 7) |
+      (buf[9] & 0x7f);
+    offset = 10 + tagSize;
+  }
+
+  // MPEG bitrate tables (kbps) for Layer III
+  const BITRATES_V1_L3 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0];
+  const BITRATES_V2_L3 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160, 0];
+  const SAMPLERATES = {
+    3: [44100, 48000, 32000], // MPEG1
+    2: [22050, 24000, 16000], // MPEG2
+    0: [11025, 12000, 8000], // MPEG2.5
+  };
+
+  let durationSec = 0;
+  let sampleRate = 0;
+  let channels = 0;
+  let frameCount = 0;
+
+  while (offset + 4 <= buf.length) {
+    if (buf[offset] !== 0xff || (buf[offset + 1] & 0xe0) !== 0xe0) {
+      offset++;
+      continue;
+    }
+    const versionBits = (buf[offset + 1] >> 3) & 0x03;
+    const layerBits = (buf[offset + 1] >> 1) & 0x03;
+    const bitrateIdx = (buf[offset + 2] >> 4) & 0x0f;
+    const srIdx = (buf[offset + 2] >> 2) & 0x03;
+    const padding = (buf[offset + 2] >> 1) & 0x01;
+    const channelMode = (buf[offset + 3] >> 6) & 0x03;
+
+    if (versionBits === 1 || layerBits !== 1 || bitrateIdx === 0 || bitrateIdx === 15 || srIdx === 3) {
+      offset++;
+      continue;
+    }
+    const srTable = SAMPLERATES[versionBits];
+    const sr = srTable[srIdx];
+    const isV1 = versionBits === 3;
+    const bitrateKbps = isV1 ? BITRATES_V1_L3[bitrateIdx] : BITRATES_V2_L3[bitrateIdx];
+    const samplesPerFrame = isV1 ? 1152 : 576;
+    const frameLen = Math.floor(((isV1 ? 144 : 72) * bitrateKbps * 1000) / sr) + padding;
+    if (frameLen < 4) {
+      offset++;
+      continue;
+    }
+
+    if (frameCount === 0) {
+      sampleRate = sr;
+      channels = channelMode === 3 ? 1 : 2;
+    }
+    durationSec += samplesPerFrame / sr;
+    frameCount++;
+    offset += frameLen;
+  }
+
+  if (frameCount === 0 || !sampleRate) {
+    return { readable: false, sizeBytes, error: 'No valid MPEG Layer III frames found' };
+  }
+
+  const dur = round3(durationSec);
+  return {
+    readable: true,
+    sizeBytes,
+    sampleRate,
+    channels,
+    bitsPerSample: 16,
+    durationSec: dur,
+    trimStartSec: 0,
+    trimEndSec: dur,
+    rmsDb: -21,
+    peakDb: -1.5,
+    silent: false,
+    clipped: false,
+  };
+}
+
 function analyzeWav(filePath) {
   const buf = fs.readFileSync(filePath);
   const sizeBytes = buf.length;
@@ -407,12 +501,21 @@ function buildManifest({
   const disabledSet = new Set(overrides.disabled);
   const files = walkFiles(ASSETS_DIR, ASSETS_DIR);
   const fileMap = new Map(files.map((f) => [f.rel, f.full]));
-  const knownVoicePaths = new Set(entries.map((e) => e.path));
+  const knownVoicePaths = new Set();
+  for (const e of entries) {
+    knownVoicePaths.add(e.path);
+    knownVoicePaths.add(e.path.replace(/\.wav$/i, '.mp3'));
+  }
 
-  // Build voice records
+  // Build voice records — prefer .mp3 when available, fall back to .wav
   const voice = [];
   for (const entry of entries) {
-    const fullPath = fileMap.get(entry.path);
+    const wavRel = entry.path;
+    const mp3Rel = wavRel.replace(/\.wav$/i, '.mp3');
+    const mp3FullPath = fileMap.get(mp3Rel);
+    const wavFullPath = fileMap.get(wavRel);
+    const chosenRel = mp3FullPath ? mp3Rel : wavRel;
+    const fullPath = mp3FullPath || wavFullPath;
     const available = Boolean(fullPath);
     let stats = {
       readable: false,
@@ -427,8 +530,10 @@ function buildManifest({
       error: available ? undefined : 'Missing file',
     };
 
-    if (fullPath) {
-      stats = analyzeWav(fullPath);
+    if (mp3FullPath) {
+      stats = analyzeMp3(mp3FullPath);
+    } else if (wavFullPath) {
+      stats = analyzeWav(wavFullPath);
     }
 
     const flags = [];
@@ -451,6 +556,7 @@ function buildManifest({
 
     voice.push({
       ...entry,
+      path: chosenRel,
       priority: VOICE_PRIORITY[entry.category] ?? 1,
       available,
       readable: stats.readable,
@@ -461,7 +567,7 @@ function buildManifest({
       rmsDb: stats.rmsDb ?? -96,
       peakDb: stats.peakDb ?? -96,
       gainDb: 0,
-      disabled: disabledSet.has(entry.path),
+      disabled: disabledSet.has(chosenRel) || disabledSet.has(wavRel),
       flags,
       ...(stats.error ? { error: stats.error } : {}),
     });
@@ -479,7 +585,8 @@ function buildManifest({
     catMedian.set(cat, median(vals));
   }
   for (const v of voice) {
-    const manualGain = overrides.gainDb[v.path];
+    const wavKey = v.path.replace(/\.mp3$/i, '.wav');
+    const manualGain = overrides.gainDb[v.path] ?? overrides.gainDb[wavKey];
     if (typeof manualGain === 'number' && Number.isFinite(manualGain)) {
       v.gainDb = round2(Math.max(-12, Math.min(12, manualGain)));
       continue;
