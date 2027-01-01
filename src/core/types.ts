@@ -1,6 +1,6 @@
 export type Tempo = 'fast' | 'medium' | 'slow';
 export type VoiceLang = 'en' | 'ru';
-export type RetentionMode = 'timer' | 'ladder' | 'manual';
+export type RetentionMode = 'timer' | 'ladder' | 'manual' | 'none';
 export type AnchorFrequency = 'every' | 'every5' | 'off';
 export type CueFrequency = 'off' | 'rare' | 'medium' | 'frequent';
 
@@ -133,6 +133,7 @@ export interface SessionSettings {
   musicEnabled: boolean;
   skipIntro?: boolean;
   voiceLang?: VoiceLang;
+  continuousMinutes?: number;
   selectedPadKey: string; // 'auto' or e.g. 'dmin'
   seed: string;
 }
@@ -164,6 +165,7 @@ export const DEFAULT_SETTINGS: SessionSettings = {
   musicEnabled: true,
   skipIntro: false,
   voiceLang: 'ru',
+  continuousMinutes: 15,
   selectedPadKey: 'auto',
   seed: '',
 };
@@ -226,15 +228,14 @@ export const PRESETS: Preset[] = [
     },
   },
   {
-    id: 'manual',
-    name: 'Свободный',
-    description: '3 раунда · 30 циклов · ручная задержка',
+    id: 'sleep',
+    name: 'Без задержек',
+    description: 'Плавное дыхание без задержек · таймер автовыключения',
     settings: {
-      rounds: 3,
-      cycles: 30,
-      tempo: 'medium',
-      retentionMode: 'manual',
-      recoverySec: 15,
+      rounds: 1,
+      tempo: 'slow',
+      retentionMode: 'none',
+      continuousMinutes: 15,
     },
   },
 ];

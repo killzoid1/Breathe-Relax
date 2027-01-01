@@ -4,6 +4,7 @@ interface CompletedViewProps {
   rounds: number;
   elapsedSec: number;
   seed: string;
+  isContinuous?: boolean;
   onRepeat: () => void;
   onHome: () => void;
 }
@@ -15,7 +16,22 @@ function formatDuration(sec: number): string {
   return `${m}:${String(rem).padStart(2, '0')}`;
 }
 
-export function CompletedView({ rounds, elapsedSec, seed, onRepeat, onHome }: CompletedViewProps) {
+function getClosingGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) return 'Доброго утра и спокойного начала дня.';
+  if (hour >= 12 && hour < 18) return 'Хорошего дня и лёгкого дыхания.';
+  if (hour >= 18 && hour < 23) return 'Хорошего вечера и приятного отдыха.';
+  return 'Доброй ночи и глубокого спокойного сна.';
+}
+
+export function CompletedView({
+  rounds,
+  elapsedSec,
+  seed,
+  isContinuous = false,
+  onRepeat,
+  onHome,
+}: CompletedViewProps) {
   const [copied, setCopied] = useState(false);
 
   const copySeedLink = async () => {
@@ -34,13 +50,17 @@ export function CompletedView({ rounds, elapsedSec, seed, onRepeat, onHome }: Co
       <h2 className="phase-label" style={{ fontSize: '2rem' }}>
         Практика завершена
       </h2>
-      <p className="duration-hint">Побудьте немного в спокойном дыхании перед тем, как встать.</p>
+      <p className="duration-hint">
+        Спасибо за практику. {getClosingGreeting()} Сессия полностью остановлена.
+      </p>
 
       <div className="completed-stats">
-        <div className="stat-item">
-          <span className="stat-value tabular">{rounds}</span>
-          <span className="stat-label">Раундов</span>
-        </div>
+        {!isContinuous && (
+          <div className="stat-item">
+            <span className="stat-value tabular">{rounds}</span>
+            <span className="stat-label">Раундов</span>
+          </div>
+        )}
         <div className="stat-item">
           <span className="stat-value tabular">{formatDuration(elapsedSec)}</span>
           <span className="stat-label">Время</span>

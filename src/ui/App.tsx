@@ -231,15 +231,21 @@ export function App() {
     document.documentElement.style.setProperty('--phase-accent', accent);
   }, [state.phase]);
 
-  // Poll engine snapshot via requestAnimationFrame for UI clock + gentle HUD dimming
+  // Poll engine snapshot via requestAnimationFrame ONLY while a session is actively running
   useEffect(() => {
+    if (!isSessionActive) {
+      const snap = engineRef.current?.getSnapshot();
+      if (snap) setDisplaySnap(snap);
+      setHudDimmed(false);
+      return;
+    }
     let raf = 0;
     const loop = () => {
       const snap = engineRef.current?.getSnapshot();
       if (snap) {
         setDisplaySnap(snap);
       }
-      if (isSessionActive && Date.now() - lastActivityRef.current > 4500) {
+      if (Date.now() - lastActivityRef.current > 4500) {
         setHudDimmed(true);
       } else {
         setHudDimmed(false);
@@ -434,13 +440,17 @@ export function App() {
   ]);
 
   const activePresetId = useMemo(() => {
-    const match = PRESETS.find(
-      (p) =>
+    const match = PRESETS.find((p) => {
+      if (p.settings.retentionMode === 'none') {
+        return settings.retentionMode === 'none';
+      }
+      return (
         p.settings.rounds === settings.rounds &&
         p.settings.cycles === settings.cycles &&
         p.settings.tempo === settings.tempo &&
-        p.settings.retentionMode === settings.retentionMode,
-    );
+        p.settings.retentionMode === settings.retentionMode
+      );
+    });
     return match?.id ?? null;
   }, [settings]);
 
@@ -453,8 +463,14 @@ export function App() {
   let bigNumber = '';
   let metricUnit = '';
   if (state.phase === 'breathing') {
-    bigNumber = `${Math.max(1, displaySnap.currentCycle)}/${settings.cycles}`;
-    metricUnit = displaySnap.breathDirection === 'in' ? 'вдох' : 'выдох';
+    if (settings.retentionMode === 'none') {
+      const rem = Math.max(0, displaySnap.phaseDurationSec - displaySnap.elapsedInPhaseSec);
+      bigNumber = formatClock(Math.ceil(rem));
+      metricUnit = displaySnap.breathDirection === 'in' ? 'вдох' : 'выдох';
+    } else {
+      bigNumber = `${Math.max(1, displaySnap.currentCycle)}/${settings.cycles}`;
+      metricUnit = displaySnap.breathDirection === 'in' ? 'вдох' : 'выдох';
+    }
   } else if (state.phase === 'retention') {
     if (displaySnap.isManualRetention || !Number.isFinite(displaySnap.phaseDurationSec)) {
       bigNumber = formatClock(displaySnap.elapsedInPhaseSec);
@@ -596,8 +612,15 @@ export function App() {
           )}
 
           <p className="duration-hint">
-            {settings.rounds} раунд(а) · {settings.cycles} циклов · примерно{' '}
-            {estimateTotalMinutes(settings)} мин
+            {settings.retentionMode === 'none'
+              ? `Без задержек · ${
+                  settings.tempo === 'fast'
+                    ? 'быстрый (3 с)'
+                    : settings.tempo === 'slow'
+                      ? 'медленный (6 с)'
+                      : 'средний (4 с)'
+                } · ${settings.continuousMinutes ?? 15} мин`
+              : `${settings.rounds} раунд(а) · ${settings.cycles} циклов · примерно ${estimateTotalMinutes(settings)} мин`}
           </p>
 
           <button
@@ -622,6 +645,7 @@ export function App() {
           rounds={settings.rounds}
           elapsedSec={displaySnap.sessionElapsedSec}
           seed={activeSeed}
+          isContinuous={settings.retentionMode === 'none'}
           onRepeat={() => void startSessionWithSettings({ ...settings, seed: activeSeed })}
           onHome={handleGoHome}
         />
@@ -688,24 +712,37 @@ export function App() {
                 {PRESETS.find((p) => p.id === activePresetId)?.name ?? 'Свой режим'}
               </div>
               <div>
-                {settings.rounds} раунд(а) · {settings.cycles} циклов ·{' '}
-                {settings.tempo === 'fast'
-                  ? 'быстрый (3 с)'
-                  : settings.tempo === 'slow'
-                    ? 'медленный (6 с)'
-                    : 'средний (4 с)'}
+                {settings.retentionMode === 'none'
+                  ? `Без задержек · ${
+                      settings.tempo === 'fast'
+                        ? 'быстрый (3 с)'
+                        : settings.tempo === 'slow'
+                          ? 'медленный (6 с)'
+                          : 'средний (4 с)'
+                    } · ${settings.continuousMinutes ?? 15} мин`
+                  : `${settings.rounds} раунд(а) · ${settings.cycles} циклов · ${
+                      settings.tempo === 'fast'
+                        ? 'быстрый (3 с)'
+                        : settings.tempo === 'slow'
+                          ? 'медленный (6 с)'
+                          : 'средний (4 с)'
+                    }`}
               </div>
-              <div>
-                Задержка:{' '}
-                {settings.retentionMode === 'manual'
-                  ? 'вручную'
-                  : settings.retentionMode === 'timer'
-                    ? `по ${settings.retentionSharedSec} с`
-                    : settings.retentionLadderSec.slice(0, settings.rounds).join(' → ') + ' с'}
-              </div>
-              <div>
-                Удержание: {settings.recoverySec} с · ≈ {estimateTotalMinutes(settings)} мин
-              </div>
+              {settings.retentionMode !== 'none' && (
+                <>
+                  <div>
+                    Задержка:{' '}
+                    {settings.retentionMode === 'manual'
+                      ? 'вручную'
+                      : settings.retentionMode === 'timer'
+                        ? `по ${settings.retentionSharedSec} с`
+                        : settings.retentionLadderSec.slice(0, settings.rounds).join(' → ') + ' с'}
+                  </div>
+                  <div>
+                    Удержание: {settings.recoverySec} с · ≈ {estimateTotalMinutes(settings)} мин
+                  </div>
+                </>
+              )}
             </div>
 
             {state.phase === 'retention' && (

@@ -145,6 +145,177 @@ export function buildSessionTimeline(
     });
   }
 
+  // 1b. CONTINUOUS BREATHING MODE (no holds/retentions — ideal for lying down / sleep)
+  if (settings.retentionMode === 'none') {
+    const cycleDur = TEMPO_CYCLE_SECONDS[settings.tempo];
+    const halfDur = cycleDur / 2;
+    const minutes = Math.max(1, Math.min(120, Math.round(settings.continuousMinutes ?? 15)));
+    const totalCycles = Math.max(1, Math.round((minutes * 60) / cycleDur));
+    const totalBreathDur = totalCycles * cycleDur;
+    const ctx = getConditionContext({ ...settings, rounds: 1, cycles: totalCycles }, 1);
+    const maxAnchorDur = Math.max(0.8, halfDur - ANCHOR_MIN_GAP);
+    const events: PhaseEvent[] = [];
+
+    const findAnchor = (id: string) =>
+      manifest.voice.find((v) => v.id === id && v.available && v.readable && !v.disabled) ?? null;
+
+    // Schedule breath audio + paired voice anchors ("Вдох / Выдох" priority)
+    for (let c = 1; c <= totalCycles; c++) {
+      const cycleStart = (c - 1) * cycleDur;
+      events.push({
+        type: 'breath',
+        id: nextId(`sleep_c${c}_in`),
+        atSec: cycleStart,
+        durationSec: halfDur,
+        direction: 'in',
+        tempo: settings.tempo,
+        cycleIndex: c,
+      } satisfies BreathCueEvent);
+
+      events.push({
+        type: 'breath',
+        id: nextId(`sleep_c${c}_out`),
+        atSec: cycleStart + halfDur,
+        durationSec: halfDur,
+        direction: 'out',
+        tempo: settings.tempo,
+        cycleIndex: c,
+      } satisfies BreathCueEvent);
+
+      // Keep the gentle hypnotic cadence: first 6 cycles every breath, then ~every 2nd cycle
+      const shouldSpeakAnchor = c <= 6 || c % 2 === 1;
+      if (shouldSpeakAnchor) {
+        let inAnchor: VoiceEntry | null = null;
+        let outAnchor: VoiceEntry | null = null;
+        if (c === 1) {
+          inAnchor = findAnchor('breath__anchors__in__v02');
+          outAnchor = findAnchor('breath__anchors__out__v02');
+        } else {
+          const r = voicePrng.next();
+          if (r < 0.7) {
+            inAnchor = findAnchor('breath__anchors__in__v01');
+            outAnchor = findAnchor('breath__anchors__out__v01');
+          } else if (r < 0.9) {
+            inAnchor = findAnchor('breath__anchors__in__v02');
+            outAnchor = findAnchor('breath__anchors__out__v02');
+          } else {
+            inAnchor = selector.pickMeaning('breath', 'anchors', 'in', ctx, false, maxAnchorDur);
+            outAnchor = selector.pickMeaning('breath', 'anchors', 'out', ctx, false, maxAnchorDur);
+          }
+        }
+
+        if (inAnchor && getEffectiveDuration(inAnchor) <= maxAnchorDur + 0.15) {
+          const dur = Math.min(getEffectiveDuration(inAnchor), maxAnchorDur);
+          const ev = makeVoiceEvent(nextId(`sleep_c${c}_ain`), cycleStart, inAnchor, c === 1, {
+            priority: 2,
+            cycleIndex: c,
+            durationSec: dur,
+          });
+          if (canPlaceVoice(events, ev.atSec, ev.durationSec, ANCHOR_MIN_GAP)) {
+            events.push(ev);
+          }
+        }
+        if (outAnchor && getEffectiveDuration(outAnchor) <= maxAnchorDur + 0.15) {
+          const dur = Math.min(getEffectiveDuration(outAnchor), maxAnchorDur);
+          const ev = makeVoiceEvent(nextId(`sleep_c${c}_aout`), cycleStart + halfDur, outAnchor, c === 1, {
+            priority: 2,
+            cycleIndex: c,
+            durationSec: dur,
+          });
+          if (canPlaceVoice(events, ev.atSec, ev.durationSec, ANCHOR_MIN_GAP)) {
+            events.push(ev);
+          }
+        }
+      }
+    }
+
+    // Interleave soft relaxing body-scan / sleep cues every ~24–38s
+    if (settings.cueFrequency !== 'off') {
+      let nextCueAt = Math.min(totalBreathDur - 15, voicePrng.range(18, 26));
+      let cueToggle = 0;
+      while (nextCueAt < totalBreathDur - 12) {
+        const cueEntry =
+          cueToggle % 2 === 0
+            ? selector.pickRandomFromCategory('breath', 'cues', ctx)
+            : selector.pickRandomFromCategory('retention', 'retention', ctx, [
+                'relax',
+                'warmth',
+                'pulse',
+                'scan',
+                'presence',
+              ]);
+        if (cueEntry) {
+          const dur = getEffectiveDuration(cueEntry);
+          if (nextCueAt + dur < totalBreathDur - 6) {
+            // Clear any anchor overlapping the cue so the relaxing phrase plays smoothly
+            for (let i = events.length - 1; i >= 0; i--) {
+              const e = events[i];
+              if (
+                e.type === 'voice' &&
+                !e.required &&
+                e.atSec < nextCueAt + dur + 0.4 &&
+                e.atSec + e.durationSec + 0.4 > nextCueAt
+              ) {
+                events.splice(i, 1);
+              }
+            }
+            if (canPlaceVoice(events, nextCueAt, dur, MIN_VOICE_GAP)) {
+              events.push(
+                makeVoiceEvent(nextId('sleep_cue'), nextCueAt, cueEntry, false, { priority: 1 }),
+              );
+              cueToggle++;
+            }
+          }
+        }
+        nextCueAt += voicePrng.range(24, 38);
+      }
+    }
+
+    events.sort((a, b) => a.atSec - b.atSec);
+    phases.push({
+      phase: 'breathing',
+      round: 1,
+      durationSec: totalBreathDur,
+      cycleDurationSec: cycleDur,
+      totalCycles,
+      events,
+    });
+
+    // Gentle outro & soft music fade
+    const outroEvents: PhaseEvent[] = [];
+    let cursor = 0.8;
+    const natural = selector.pickMeaning('outro', 'outro', 'natural', ctx, false);
+    if (natural) {
+      const ev = makeVoiceEvent(nextId('sleep_outro_nat'), cursor, natural, true, { priority: 2 });
+      outroEvents.push(ev);
+      cursor += ev.durationSec + 1.2;
+    }
+    const rest = selector.pickRandomFromCategory('outro', 'outro', ctx, ['rest', 'thanks']);
+    if (rest) {
+      const ev = makeVoiceEvent(nextId('sleep_outro_rest'), cursor, rest, false, { priority: 1 });
+      outroEvents.push(ev);
+      cursor += ev.durationSec + 1.2;
+    }
+    const goodbye = selector.pickMeaning('outro', 'outro', 'goodbye', ctx, false);
+    if (goodbye) {
+      const ev = makeVoiceEvent(nextId('sleep_outro_bye'), cursor, goodbye, true, { priority: 2 });
+      outroEvents.push(ev);
+      cursor += ev.durationSec + 1.0;
+    }
+    phases.push({
+      phase: 'outro',
+      round: 1,
+      durationSec: cursor + 6.0,
+      events: outroEvents,
+    });
+
+    const totalEstimatedSec = phases.reduce(
+      (sum, p) => sum + (Number.isFinite(p.durationSec) ? p.durationSec : 60),
+      0,
+    );
+    return { seed, settings, phases, totalEstimatedSec };
+  }
+
   // 2. ROUNDS
   for (let round = 1; round <= settings.rounds; round++) {
     const ctx = getConditionContext(settings, round);
@@ -244,15 +415,32 @@ export function buildSessionTimeline(
           (settings.anchorsAfterIntro === 'every5' && c % 5 === 0);
         const maxAnchorDur = Math.max(0.8, halfDur - ANCHOR_MIN_GAP);
 
-        if (shouldAnchor && !countPlaced) {
-          let inAnchor: VoiceEntry | null = null;
+        const findAnchor = (id: string) =>
+          manifest.voice.find((v) => v.id === id && v.available && v.readable && !v.disabled) ?? null;
+
+        let pairedIn: VoiceEntry | null = null;
+        let pairedOut: VoiceEntry | null = null;
+        if (shouldAnchor) {
           if (c === 1) {
-            // Always start cycle 1 clearly with "Breathe in." (v02)
-            inAnchor =
-              manifest.voice.find(
-                (v) => v.id === 'breath__anchors__in__v02' && v.available && v.readable && !v.disabled,
-              ) ?? null;
+            // Always start cycle 1 clearly with matching pair (v02: "Вдыхай." / "Выдыхай.")
+            pairedIn = findAnchor('breath__anchors__in__v02');
+            pairedOut = findAnchor('breath__anchors__out__v02');
+          } else {
+            const roll = voicePrng.next();
+            if (roll < 0.7) {
+              // 70%: clean crisp matching pair ("Вдох." / "Выдох.")
+              pairedIn = findAnchor('breath__anchors__in__v01');
+              pairedOut = findAnchor('breath__anchors__out__v01');
+            } else if (roll < 0.9) {
+              // 20%: soft matching pair ("Вдыхай." / "Выдыхай.")
+              pairedIn = findAnchor('breath__anchors__in__v02');
+              pairedOut = findAnchor('breath__anchors__out__v02');
+            }
           }
+        }
+
+        if (shouldAnchor && !countPlaced) {
+          let inAnchor: VoiceEntry | null = pairedIn;
           if (!inAnchor) {
             inAnchor = selector.pickMeaning(
               'breath',
@@ -276,14 +464,7 @@ export function buildSessionTimeline(
           }
         }
         if (shouldAnchor && remaining !== 1) {
-          let outAnchor: VoiceEntry | null = null;
-          if (c === 1) {
-            // Always pair cycle 1 with "Breathe out." (v02)
-            outAnchor =
-              manifest.voice.find(
-                (v) => v.id === 'breath__anchors__out__v02' && v.available && v.readable && !v.disabled,
-              ) ?? null;
-          }
+          let outAnchor: VoiceEntry | null = pairedOut;
           if (!outAnchor) {
             outAnchor = selector.pickMeaning(
               'breath',
@@ -425,23 +606,21 @@ export function buildSessionTimeline(
 
       // Timer countdown and left_* warnings (inside target duration, never extending it)
       if (!isManual && Number.isFinite(targetSec)) {
-        const countdownStart = Math.max(0, targetSec - 5);
+        // Space 5..1 evenly by actual clip length so RU/EN digits never overlap or get dropped
+        const countStep = 1.24;
+        const countdownStart = Math.max(0, targetSec - countStep * 5);
         for (let num = 5; num >= 1; num--) {
-          const at = targetSec - num;
-          if (at < 0) continue;
+          const at = Math.max(0, targetSec - num * countStep);
           const entry = selector.pickMeaning('recovery', 'counts', `num_${pad2(num)}`, ctx, false);
           if (entry) {
+            const maxAllowedDur = Math.max(0.5, countStep - 0.04);
+            const dur = Math.min(getEffectiveDuration(entry), maxAllowedDur);
             const ev = makeVoiceEvent(nextId(`r${round}_ret_num_${num}`), at, entry, true, {
               priority: 3,
+              durationSec: dur,
             });
             if (canPlaceVoice(events, ev.atSec, ev.durationSec, 0.02)) {
               events.push(ev);
-            } else {
-              // Ensure exact non-overlapping spoken count with capped duration
-              const cappedDur = Math.min(ev.durationSec, 0.96);
-              if (canPlaceVoice(events, ev.atSec, cappedDur, 0.02)) {
-                events.push({ ...ev, durationSec: cappedDur });
-              }
             }
           }
         }
@@ -452,16 +631,17 @@ export function buildSessionTimeline(
         const warningMarks = [60, 30] as const;
         const scheduledWarningAts: number[] = [];
 
-        // Always include left_10s when targetSec >= 20
+        // Always include left_10s when targetSec >= 20 (placed slightly early so to_recovery + 5..1 fit cleanly after it)
         if (targetSec >= 20) {
           const left10 = selector.pickMeaning('retention', 'counts', 'left_10s', ctx, false);
-          if (left10 && targetSec - 10 >= cursor) {
+          const left10At = targetSec >= 30 ? targetSec - 12 : targetSec - 10;
+          if (left10 && left10At >= cursor) {
             events.push(
-              makeVoiceEvent(nextId(`r${round}_ret_left10`), targetSec - 10, left10, true, {
+              makeVoiceEvent(nextId(`r${round}_ret_left10`), left10At, left10, true, {
                 priority: 3,
               }),
             );
-            scheduledWarningAts.push(targetSec - 10);
+            scheduledWarningAts.push(left10At);
           }
         }
 
@@ -650,16 +830,19 @@ export function buildSessionTimeline(
         }
       }
 
-      // Countdown num_03, num_02, num_01 in last 3 seconds
+      // Countdown num_03, num_02, num_01 in last seconds (spaced cleanly so none overlap)
+      const recStep = 1.24;
       for (let num = 3; num >= 1; num--) {
-        const at = holdDur - num;
-        if (at < 0) continue;
+        const at = Math.max(0, holdDur - num * recStep);
         const entry = selector.pickMeaning('recovery', 'counts', `num_${pad2(num)}`, ctx, false);
         if (entry) {
-          const ev = makeVoiceEvent(nextId(`r${round}_rec_num_${num}`), at, entry, true, { priority: 3 });
-          const cappedDur = Math.min(ev.durationSec, 0.96);
-          if (canPlaceVoice(events, ev.atSec, cappedDur, 0.02)) {
-            events.push({ ...ev, durationSec: cappedDur });
+          const dur = Math.min(getEffectiveDuration(entry), recStep - 0.04);
+          const ev = makeVoiceEvent(nextId(`r${round}_rec_num_${num}`), at, entry, true, {
+            priority: 3,
+            durationSec: dur,
+          });
+          if (canPlaceVoice(events, ev.atSec, ev.durationSec, 0.02)) {
+            events.push(ev);
           }
         }
       }

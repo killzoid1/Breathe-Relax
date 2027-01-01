@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { RetentionMode, SessionSettings, Tempo } from '../core/types';
 
 interface PresetConfigPanelProps {
@@ -25,6 +25,114 @@ const AUTO_STEP_OPTIONS = [15, 30, 0] as const;
 type AutoStep = (typeof AUTO_STEP_OPTIONS)[number];
 
 const clampSec = (val: number) => Math.max(10, Math.min(180, val));
+const clampMin = (val: number) => Math.max(1, Math.min(120, Math.round(val)));
+
+interface EditableNumberStepperProps {
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  onCommit: (next: number) => void;
+  ariaLabel: string;
+  compact?: boolean;
+}
+
+/**
+ * Lets the user freely backspace/type any number (e.g. clear "10" and type "20")
+ * without fighting mid-keystroke clamping, and provides ±step buttons for mobile.
+ */
+function EditableNumberStepper({
+  value,
+  min,
+  max,
+  step,
+  onCommit,
+  ariaLabel,
+  compact = false,
+}: EditableNumberStepperProps) {
+  const [draft, setDraft] = useState(String(value));
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    if (!focused) {
+      setDraft(String(value));
+    }
+  }, [value, focused]);
+
+  const commit = (raw: string) => {
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      setDraft(String(value));
+      return;
+    }
+    const parsed = Number(trimmed);
+    if (!Number.isFinite(parsed)) {
+      setDraft(String(value));
+      return;
+    }
+    const clamped = Math.max(min, Math.min(max, Math.round(parsed)));
+    setDraft(String(clamped));
+    onCommit(clamped);
+  };
+
+  return (
+    <div className={compact ? 'pc-num-stepper compact' : 'pc-stepper'}>
+      <button
+        type="button"
+        className="pc-step-btn"
+        onClick={() => onCommit(Math.max(min, value - step))}
+        disabled={value <= min}
+        aria-label={`Уменьшить ${ariaLabel} на ${step}`}
+      >
+        −
+      </button>
+      <input
+        type="text"
+        inputMode="numeric"
+        pattern="[0-9]*"
+        className={compact ? 'pc-num-input tabular' : 'pc-step-input tabular'}
+        value={draft}
+        aria-label={ariaLabel}
+        onFocus={(e) => {
+          setFocused(true);
+          e.currentTarget.select();
+        }}
+        onChange={(e) => {
+          const digitsOnly = e.target.value.replace(/[^0-9]/g, '');
+          setDraft(digitsOnly);
+        }}
+        onBlur={() => {
+          setFocused(false);
+          commit(draft);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            commit(draft);
+            e.currentTarget.blur();
+          } else if (e.key === 'Escape') {
+            setDraft(String(value));
+            e.currentTarget.blur();
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            onCommit(Math.min(max, value + step));
+          } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            onCommit(Math.max(min, value - step));
+          }
+        }}
+      />
+      <button
+        type="button"
+        className="pc-step-btn"
+        onClick={() => onCommit(Math.min(max, value + step))}
+        disabled={value >= max}
+        aria-label={`Увеличить ${ariaLabel} на ${step}`}
+      >
+        +
+      </button>
+    </div>
+  );
+}
 
 export function PresetConfigPanel({
   presetName,
@@ -97,6 +205,58 @@ export function PresetConfigPanel({
       );
     }
   };
+
+  // Dedicated clean panel for continuous breathing ("Без задержек" / sleep mode)
+  if (settings.retentionMode === 'none') {
+    const minutes = settings.continuousMinutes ?? 15;
+    return (
+      <div className="preset-config-panel" role="region" aria-label={`Настройка режима ${presetName}`}>
+        <div className="preset-config-head">
+          <span className="preset-config-title">{presetName}</span>
+          <button
+            type="button"
+            className="preset-config-close"
+            onClick={onClose}
+            aria-label="Свернуть настройки режима"
+            title="Свернуть"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div className="pc-row">
+          <span className="pc-label">Темп дыхания</span>
+          <div className="pc-seg">
+            {TEMPO_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                className={`pc-seg-btn ${settings.tempo === opt.value ? 'active' : ''}`}
+                onClick={() => update('tempo', opt.value)}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="pc-row">
+          <span className="pc-label">Таймер автовыключения (мин)</span>
+          <EditableNumberStepper
+            value={minutes}
+            min={1}
+            max={120}
+            step={1}
+            ariaLabel="длительность в минутах"
+            onCommit={(next) => update('continuousMinutes', clampMin(next))}
+          />
+          <p className="pc-hint">
+            Плавные вдохи-выдохи и мягкие подсказки без задержек дыхания. По окончании таймера музыка затихнет и сессия полностью выключится.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="preset-config-panel" role="region" aria-label={`Настройка режима ${presetName}`}>
@@ -204,19 +364,19 @@ export function PresetConfigPanel({
                 settings.retentionLadderSec[settings.retentionLadderSec.length - 1] ??
                 45;
               return (
-                <label key={idx} className="pc-ladder-item">
+                <div key={idx} className="pc-ladder-item">
                   <span>Р{idx + 1}</span>
-                  <input
-                    type="number"
-                    className="pc-num-input tabular"
+                  <EditableNumberStepper
+                    value={val}
                     min={10}
                     max={180}
                     step={5}
-                    value={val}
-                    onChange={(e) => updateLadderItem(idx, Number(e.target.value))}
+                    compact
+                    ariaLabel={`задержка раунда ${idx + 1}`}
+                    onCommit={(next) => updateLadderItem(idx, next)}
                   />
                   <span>с</span>
-                </label>
+                </div>
               );
             })}
             <button

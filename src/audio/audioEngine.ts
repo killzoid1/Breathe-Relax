@@ -677,7 +677,9 @@ export class BreathAudioEngine {
 
     // Never cut off an in-progress voice phrase — let it finish completely.
     // Only a safety phrase (priority 4) is allowed to preempt.
-    const voiceBusyUntil = this.activeVoice ? this.activeVoice.endTime + 0.18 : 0;
+    // Use a tighter gap for countdown digits (num_05..01) so they never cascade past phase end.
+    const gapSec = ev.entry.meaning.startsWith('num_') ? 0.04 : 0.18;
+    const voiceBusyUntil = this.activeVoice ? this.activeVoice.endTime + gapSec : 0;
     if (this.activeVoice && when < voiceBusyUntil) {
       if (ev.isSafety && ev.priority > this.activeVoice.priority) {
         this.activeVoice.stop(0.08);
@@ -919,12 +921,25 @@ export class BreathAudioEngine {
   }
 
   private completeSession() {
+    if (this.context) {
+      this.pausedElapsedInPhase = Math.max(0, this.context.currentTime - this.phaseStartCtxTime);
+    }
     this.stopTicker();
     this.stopActiveOneShots(0.2);
-    this.stopAmbientPad(3.0);
+    this.stopAmbientPad(1.5);
+    this.busGraph?.clearDuck();
     this.callbacks.onSubtitle(null);
     this.status = 'done';
     this.callbacks.onSessionComplete();
+    // Suspend AudioContext after fade-out so the browser uses zero background CPU/battery
+    const ctx = this.context;
+    if (ctx && ctx.state === 'running') {
+      setTimeout(() => {
+        if (this.status === 'done' || this.status === 'stopped') {
+          void ctx.suspend().catch(() => {});
+        }
+      }, 1700);
+    }
   }
 
   getSnapshot(): EngineSnapshot {
@@ -962,7 +977,7 @@ export class BreathAudioEngine {
     }
 
     const elapsed =
-      this.status === 'paused'
+      this.status === 'paused' || this.status === 'done' || this.status === 'stopped'
         ? this.pausedElapsedInPhase
         : Math.max(0, this.context.currentTime - this.phaseStartCtxTime);
 
